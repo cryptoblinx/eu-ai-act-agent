@@ -112,16 +112,24 @@ A separate grader compares each answer with the expected one. The pass mark is 1
 
 ### Where it stands
 
-Measured on 7 December 2026 with `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day:
+The latest full run got **17 of 20**. The pass mark is 18, so the agent does not pass its own exam yet.
 
-- The first full run got 11 of 20.
-- Seven of the nine misses were faults in this tool. Four answers were cut by an output limit that was too low, and three were rejected by a citation check that misread lists such as "points 3 and 4". Both faults were fixed.
-- A rerun of those nine cases then got four right.
-- That rerun exposed two more faults, a citation the model had to copy letter by letter and a check that ignored the name of the source. They were fixed afterwards and have not been measured.
+| Run | Date | Result | Notes |
+|---|---|---|---|
+| First full run | 7 December 2026 | 11 of 20 | Seven of the nine misses were faults in this tool: answers cut by a low output limit, and a citation check that misread lists such as "points 3 and 4". |
+| Full run after the fixes | 7 December 2026 | 17 of 20 | Commit `701b923`. No answer was cut or rejected. |
 
-The pass mark of 18 has not been met, and no full run has been made since the fixes. Run the exam yourself before you rely on the agent, and run it again after every change to the sources, the playbook or the model.
+Both runs used `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day. Results move by a case or two between runs: two cases graded partial in an earlier partial rerun came out correct in the last run.
 
-Three cases are still graded partial for the same reason. The passage that answers them is in the library and the keyword search does not bring it up: the question says "transcribe" and the guideline says "transcription tools". Better retrieval is the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
+The three cases missed in the last run were graded partial, and the cause is the same in all three. The passage that answers them is in the library and the keyword search does not bring it up:
+
+- Case 6 needed Article 113 for a date and got Annex III only.
+- Case 7 asks about a tool that "transcribes" consultations; the guidelines on Article 50 speak of "transcription tools".
+- Case 19 needed the text of the new prohibition in Article 5 and got only the recitals about it.
+
+Better retrieval is the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
+
+Run the exam yourself before you rely on the agent, and run it again after every change to the sources, the playbook or the model.
 
 ## Settings
 

@@ -112,16 +112,24 @@ Un evaluador aparte compara cada respuesta con la esperada. La nota de corte es 
 
 ### Cómo va
 
-Medido el 7 de diciembre de 2026 con `claude-opus-5-5` y esfuerzo `high`, contra las 50 fuentes descargadas ese día:
+La última pasada completa sacó **17 de 20**. La nota de corte es 18, así que el agente todavía no aprueba su propio examen.
 
-- La primera pasada completa sacó 11 de 20.
-- Siete de los nueve fallos eran de esta herramienta. Cuatro respuestas se cortaron por un tope de salida demasiado bajo, y tres las rechazó una comprobación de citas que leía mal listas como «puntos 3 y 4». Los dos fallos se corrigieron.
-- Al repetir esos nueve casos, cuatro salieron bien.
-- Esa repetición destapó dos fallos más: una cita que el modelo tenía que copiar letra por letra y una comprobación que no miraba el nombre de la fuente. Se corrigieron después y no se han medido.
+| Pasada | Fecha | Resultado | Notas |
+|---|---|---|---|
+| Primera pasada completa | 7 de diciembre de 2026 | 11 de 20 | Siete de los nueve fallos eran de esta herramienta: respuestas cortadas por un tope de salida bajo y una comprobación de citas que leía mal listas como «puntos 3 y 4». |
+| Pasada completa tras los arreglos | 7 de diciembre de 2026 | 17 de 20 | Commit `701b923`. Ninguna respuesta cortada ni rechazada. |
 
-La nota de corte de 18 no se ha alcanzado, y no se ha hecho ninguna pasada completa desde los arreglos. Pasa el examen tú antes de apoyarte en el agente, y vuelve a pasarlo cada vez que cambies las fuentes, el playbook o el modelo.
+Las dos pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las 50 fuentes descargadas ese día. El resultado se mueve uno o dos casos entre pasadas: dos casos que salieron incompletos en una repetición parcial anterior salieron correctos en la última.
 
-Tres casos siguen saliendo incompletos por la misma razón. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae: la pregunta dice «transcribe» y la guía dice «herramientas de transcripción». Mejorar la búsqueda es la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
+Los tres casos fallados en la última pasada salieron incompletos, y la causa es la misma en los tres. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae:
+
+- El caso 6 necesitaba el artículo 113 para una fecha y solo recibió el anexo III.
+- El caso 7 pregunta por una herramienta que «transcribe» consultas; las directrices del artículo 50 hablan de «herramientas de transcripción».
+- El caso 19 necesitaba el texto de la nueva prohibición del artículo 5 y solo recibió los considerandos que hablan de ella.
+
+Mejorar la búsqueda es la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
+
+Pasa el examen tú antes de apoyarte en el agente, y vuelve a pasarlo cada vez que cambies las fuentes, el playbook o el modelo.
 
 ## Ajustes
 

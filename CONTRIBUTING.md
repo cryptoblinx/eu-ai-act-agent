@@ -4,7 +4,7 @@ Thanks for looking. This project answers questions about a law, so a wrong sourc
 
 ## Where help is most useful
 
-Retrieval. The search is keyword search with stemming, and it misses a passage when the question and the text use different words for the same thing. The exam shows it: three cases are graded partial because the passage that answers them is in the library and is never retrieved. Ideas that fit the project:
+Retrieval. The search is keyword search with stemming, and it misses a passage when the question and the text use different words for the same thing. The exam shows it: the last full run scored 17 of 20, and the three cases it missed were graded partial because the passage that answers them is in the library and was not retrieved. Ideas that fit the project:
 
 - Optional embeddings next to the keyword search, behind a setting, so the agent still runs with no extra service.
 - Better ranking or query expansion that does not depend on the wording of the exam questions.
