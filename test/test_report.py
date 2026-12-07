@@ -99,6 +99,17 @@ def test_a_report_field_of_the_wrong_type_goes_back_to_the_model_and_never_crash
     assert "## 1. Summary" in text and len(llm.calls) == 2
 
 
+def test_the_report_cites_by_number_too(ctx):
+    numbered = {**REPORT, "systems": [{"system": "Bot", "role": "deployer", "obligations": [
+        {"obligation": "Avisar", "article": "art. 50(1)", "state": "applies_missing", "since": "", "sources": [{"i": 0}]}]}], "sources": [{"i": 2}]}
+    llm = FakeLlm(numbered)
+
+    text, counts = rp.draft(ctx, llm, SearchEveryStep(), "datos", "E", "2026-12-10")
+
+    assert "Artículo 50. Obligaciones de transparencia" in text and "Guidelines on the AI system definition" in text
+    assert counts["sources"] == 2 and 'Cite a chunk by its number "i"' in llm.calls[0]["system"]
+
+
 def test_the_report_does_not_say_compliant_either(ctx):
     bad = {**REPORT, "summary": "La clínica es compliant salvo el aviso."}
 

@@ -19,7 +19,8 @@ from typing import Any
 from eu_ai_act_agent import labels
 from eu_ai_act_agent.model import InvalidOutput, Llm
 from eu_ai_act_agent.reviewer import (MAX_COMPANY_DATA, MAX_SEARCH, TOKENS_REPORT, WHO, Context, Search, article_backed, as_list, as_texts,
-                                      call_validated, check_state, cite, for_model, key_of, merge, no_personal_data, source_line, unique)
+                                      call_validated, catalogue, check_state, cite, for_model, key_of, merge, no_personal_data, source_line,
+                                      unique)
 
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
@@ -34,7 +35,7 @@ chunks, which come grouped by the steps. Go through the steps for each AI system
   "consultant" or "lawyer") and its article.
 - "facts": each piece of the company's data you rely on, as the company gave it.
 - "overlaps": other laws the case touches, flagged only.
-Return only JSON: {{"summary": "", "systems": [{{"system": "", "role": "", "obligations": [{{"obligation": "", "article": "", "state": "", "since": "", "sources": [{{"path": "", "section": ""}}]}}]}}], "plan": [{{"step": "", "priority": "", "who": "", "article": ""}}], "facts": [""], "overlaps": [""], "sources": [{{"path": "", "section": ""}}]}}"""
+Cite a chunk by its number "i". Return only JSON: {{"summary": "", "systems": [{{"system": "", "role": "", "obligations": [{{"obligation": "", "article": "", "state": "", "since": "", "sources": [{{"i": 0}}]}}]}}], "plan": [{{"step": "", "priority": "", "who": "", "article": ""}}], "facts": [""], "overlaps": [""], "sources": [{{"i": 0}}]}}"""
 
 
 def system_prompt(ctx: Context, lang: str) -> str:
@@ -52,7 +53,7 @@ def retrieve(ctx: Context, search: Search, company_data: str) -> dict[int, list[
 
 
 def validate(data: dict[str, Any], chunks: list[dict[str, Any]], risks: list[dict[str, Any]], playbook: dict[str, Any]) -> dict[str, Any]:
-    known = {key_of(c): c for c in chunks}
+    known = catalogue(chunks)
     roles, priorities = playbook["roles"], playbook["priorities"]
     summary = str(data.get("summary", "")).strip()
     if not summary:

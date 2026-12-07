@@ -57,10 +57,13 @@ Answer the question in its own language and set "lang" to "es" if you answered i
 question is general (not about one company), conclusions are optional: the answer with its citations is enough. If the
 chunks are not enough, set "covered" to false and say what is missing.
 {search}
-Return only JSON: {"answer": "", "conclusions": [{"text": "", "article": "", "state": "", "sources": [{"path": "", "section": ""}]}], "overlaps": [""], "sources": [{"path": "", "section": ""}], "covered": true, "lang": "en"}"""
+Cite a chunk by its number "i". Return only JSON: {"answer": "", "conclusions": [{"text": "", "article": "", "state": "", "sources": [{"i": 0}]}], "overlaps": [""], "sources": [{"i": 0}], "covered": true, "lang": "en"}"""
 
 MAY_SEARCH = ("If the chunks lack something the library surely has (another article, the guideline on a topic), instead of "
-              "answering you may ask for up to {n} more searches, once: return only {{\"need\": [\"short search\"]}}.")
+              "answering you may ask for up to {n} more searches, once: return only {{\"need\": [\"short search\"]}}. "
+              "A search finds the chunks that share words with it, in English or Spanish. Write it with the words the law "
+              "and the guidance use (the article number, the kind of tool, the obligation), and add the English terms "
+              "when the guidance may exist only in English.")
 MAY_NOT_SEARCH = "You can no longer ask for more searches: answer with what you have."
 
 
@@ -124,16 +127,33 @@ def for_model(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
             for i, c in enumerate(chunks)]
 
 
-def cite(citations: Any, known: dict[tuple[str, str], dict[str, Any]], where: str) -> list[dict[str, Any]]:
+def catalogue(chunks: list[dict[str, Any]]) -> dict[Any, dict[str, Any]]:
+    """The chunks the model received, findable by their number (as sent in "i") and by (path, section)."""
+    return {**{key_of(c): c for c in chunks}, **dict(enumerate(chunks))}
+
+
+def _cited_chunk(citation: Any, known: dict[Any, dict[str, Any]]) -> dict[str, Any] | None:
+    """The chunk a citation points at. By number is the normal way: copying a long section title letter by letter is
+    where a model slips. The (path, section) pair is still accepted when it is exact."""
+    number = citation.get("i") if isinstance(citation, dict) else citation
+    if isinstance(number, int) and not isinstance(number, bool) and number in known:
+        return known[number]
+    if isinstance(citation, dict) and "path" in citation and key_of(citation) in known:
+        return known[key_of(citation)]
+    return None
+
+
+def cite(citations: Any, known: dict[Any, dict[str, Any]], where: str) -> list[dict[str, Any]]:
     """The cited sources with their name, URL and version date. A citation that is not among the chunks is rejected."""
     if not isinstance(citations, list):
         raise InvalidOutput(f"{where}: sources go in a list")
     sources = []
     for c in citations:
-        if not isinstance(c, dict) or key_of(c) not in known:
-            raise InvalidOutput(f"{where}: cited source is not among the chunks: {c}")
-        meta = known[key_of(c)]["meta"]
-        sources.append({"path": key_of(c)[0], "section": key_of(c)[1], "name": meta.get("name", ""), "url": meta.get("url", ""),
+        chunk = _cited_chunk(c, known)
+        if chunk is None:
+            raise InvalidOutput(f"{where}: cited source is not among the chunks: {c}. Cite a chunk by its number \"i\"")
+        meta = chunk["meta"]
+        sources.append({"path": chunk["path"], "section": chunk["section"], "name": meta.get("name", ""), "url": meta.get("url", ""),
                         "version_date": meta.get("version_date", ""), "level": meta.get("level", ""),
                         "consolidated": meta.get("consolidated")})
     return sources
@@ -184,7 +204,8 @@ def articles_named(article: str) -> list[str]:
 def article_backed(article: str, sources: list[dict[str, Any]], known: dict[tuple[str, str], dict[str, Any]], where: str) -> None:
     """Each article or annex a conclusion names has to appear in the section or the text of one of its sources: citing
     the Art. 50 chunk and writing "Art. 99" does not pass."""
-    text = " ".join(f"{c['section']} {c['text']}" for c in (known[(s["path"], s["section"])] for s in sources))
+    # The name of the source counts too: "AI Literacy, Questions and Answers (Article 4)" is about Article 4 throughout.
+    text = " ".join(f"{c['meta'].get('name', '')} {c['section']} {c['text']}" for c in (known[(s["path"], s["section"])] for s in sources))
     carried = set(articles_named(text))
     for number in articles_named(article):
         if number not in carried:
@@ -228,7 +249,7 @@ def _validate_answer(data: dict[str, Any], chunks: list[dict[str, Any]], risks: 
     answer = data.get("answer")
     if not isinstance(answer, str) or not answer.strip():
         raise InvalidOutput("empty answer")
-    known = {key_of(c): c for c in chunks}
+    known = catalogue(chunks)
     conclusions = []
     for n, c in enumerate(as_list(data.get("conclusions"), '"conclusions"'), 1):
         where = f"conclusion {n}"

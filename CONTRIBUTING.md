@@ -2,6 +2,18 @@
 
 Thanks for looking. This project answers questions about a law, so a wrong source does more damage here than a bug. Most of this page is about that.
 
+## Where help is most useful
+
+Retrieval. The search is keyword search with stemming, and it misses a passage when the question and the text use different words for the same thing. The exam shows it: three cases are graded partial because the passage that answers them is in the library and is never retrieved. Ideas that fit the project:
+
+- Optional embeddings next to the keyword search, behind a setting, so the agent still runs with no extra service.
+- Better ranking or query expansion that does not depend on the wording of the exam questions.
+- A way to measure retrieval without calling a model, shipped with the tests.
+
+A change to retrieval should come with a full exam run before and after, and the two scores in the pull request.
+
+Other useful work: exam cases with an officially written answer, sources from national authorities other than Spain's, and more languages.
+
 ## Before you open a pull request
 
 ```bash

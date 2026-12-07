@@ -98,7 +98,18 @@ To add a source, add one entry to `sources.yaml` and refresh. You can also load 
 
 A separate grader compares each answer with the expected one. The pass mark is 18 of 20.
 
-No score is published here yet. This standalone version has not been run against its exam, so run it yourself before you rely on the agent, and run it again after every change to the sources, the playbook or the model.
+### Where it stands
+
+Measured on 7 December 2026 with `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day:
+
+- The first full run got 11 of 20.
+- Seven of the nine misses were faults in this tool. Four answers were cut by an output limit that was too low, and three were rejected by a citation check that misread lists such as "points 3 and 4". Both faults were fixed.
+- A rerun of those nine cases then got four right.
+- That rerun exposed two more faults, a citation the model had to copy letter by letter and a check that ignored the name of the source. They were fixed afterwards and have not been measured.
+
+The pass mark of 18 has not been met, and no full run has been made since the fixes. Run the exam yourself before you rely on the agent, and run it again after every change to the sources, the playbook or the model.
+
+Three cases are still graded partial for the same reason. The passage that answers them is in the library and the keyword search does not bring it up: the question says "transcribe" and the guideline says "transcription tools". Better retrieval is the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
 
 ## Settings
 

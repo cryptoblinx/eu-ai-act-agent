@@ -98,7 +98,18 @@ Para añadir una fuente, añade una entrada a `sources.yaml` y refresca. Tambié
 
 Un evaluador aparte compara cada respuesta con la esperada. La nota de corte es 18 de 20.
 
-Aquí todavía no se publica ninguna nota. Esta versión independiente no se ha pasado por su examen, así que pásalo tú antes de apoyarte en el agente, y vuelve a pasarlo cada vez que cambies las fuentes, el playbook o el modelo.
+### Cómo va
+
+Medido el 7 de diciembre de 2026 con `claude-opus-5-5` y esfuerzo `high`, contra las 50 fuentes descargadas ese día:
+
+- La primera pasada completa sacó 11 de 20.
+- Siete de los nueve fallos eran de esta herramienta. Cuatro respuestas se cortaron por un tope de salida demasiado bajo, y tres las rechazó una comprobación de citas que leía mal listas como «puntos 3 y 4». Los dos fallos se corrigieron.
+- Al repetir esos nueve casos, cuatro salieron bien.
+- Esa repetición destapó dos fallos más: una cita que el modelo tenía que copiar letra por letra y una comprobación que no miraba el nombre de la fuente. Se corrigieron después y no se han medido.
+
+La nota de corte de 18 no se ha alcanzado, y no se ha hecho ninguna pasada completa desde los arreglos. Pasa el examen tú antes de apoyarte en el agente, y vuelve a pasarlo cada vez que cambies las fuentes, el playbook o el modelo.
+
+Tres casos siguen saliendo incompletos por la misma razón. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae: la pregunta dice «transcribe» y la guía dice «herramientas de transcripción». Mejorar la búsqueda es la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
 
 ## Ajustes
 

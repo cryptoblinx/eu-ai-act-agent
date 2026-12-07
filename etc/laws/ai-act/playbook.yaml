@@ -125,9 +125,9 @@ rules: |
   - Never write "compliant", "complies", "is legal", "guaranteed compliance", "cumple", "cumplen", "es legal" or
     "cumplimiento garantizado": say which obligation applies and in what state it is ("the condition is met",
     "it meets the requirements of Art. X").
-  - Cite by the exact path and section of the chunks; never a source that is not among them. Cite the text in the
-    language of the question when you have it; if you only have the chunk in the other language, cite the article and
-    say which language version you read.
+  - Cite a chunk by its number; never a source that is not among the chunks. An article you name in a conclusion has to
+    appear in a chunk you cite for it. Cite the text in the language of the question when you have it; if you only
+    have the chunk in the other language, cite the article and say which language version you read.
   - A chunk of level own-note is the user's own decision, not law: use it as an example and say so.
   - If a chunk carries a "note" (machine translation, outdated parts), take it into account. If a guideline or an
     FAQ clashes with the text of the Regulation, the Regulation wins and you point out the clash.

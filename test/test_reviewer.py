@@ -196,6 +196,51 @@ def test_a_rejected_article_tells_the_model_what_it_wrote(ctx):
     assert "article 99" in reason and "'art. 99, apartado 4'" in reason
 
 
+def test_chunks_are_cited_by_number(ctx):
+    answer = {**GOOD, "sources": [{"i": 0}], "conclusions": [
+        {"text": "Formación del personal", "article": "art. 4", "state": "unsure", "sources": [{"i": 1}]}]}
+
+    result = rv.ask(ctx, FakeLlm(answer), FakeSearch(), "p")
+
+    assert "Artículo 50. Obligaciones de transparencia" in result.text and "Artículo 4. Alfabetización" in result.text
+    assert [s["section"] for s in result.sources] == [CHUNKS[0]["section"], CHUNKS[1]["section"]]
+
+
+def test_the_model_is_told_to_cite_by_number_and_sees_the_numbers(ctx):
+    llm = FakeLlm(GOOD)
+
+    rv.ask(ctx, llm, FakeSearch(), "p")
+
+    assert 'Cite a chunk by its number "i"' in llm.calls[0]["system"] and '"sources": [{"i": 0}]' in llm.calls[0]["system"]
+    assert [c["i"] for c in llm.calls[0]["user"]["chunks"]] == [0, 1, 2]
+
+
+@pytest.mark.parametrize("citation", [{"i": 99}, {"i": -1}, {"i": True}, {"i": "0"}, {"i": 1.0}, 99, "0", None,
+                                      {"path": CHUNKS[0]["path"], "section": "Artículo 50"}])
+def test_a_number_or_a_title_that_matches_no_chunk_is_rejected(ctx, citation):
+    bad = {**GOOD, "sources": [citation]}
+
+    with pytest.raises(InvalidOutput, match="not among the chunks"):
+        rv.ask(ctx, FakeLlm(bad, bad, bad), FakeSearch(), "p")
+
+
+def test_the_name_of_the_source_counts_when_checking_an_article(ctx):
+    chunk = {"path": "official-guidance/questions-art-4/en/faq", "section": "Does a company whose employees use ChatGPT have to train them?",
+             "text": "Yes. They should be informed about specific risks such as hallucination.",
+             "meta": {"name": "AI Literacy, Questions and Answers (Article 4)", "level": "official-guidance", "version_date": "2026-11-26", "url": "https://x"}}
+    answer = {**GOOD, "sources": [], "conclusions": [{"text": "Train the staff", "article": "Art. 4", "state": "applies_missing", "sources": [{"i": 0}]}]}
+
+    result = rv.ask(ctx, FakeLlm(answer), FakeSearch(first=[chunk]), "p")
+
+    assert result.states == {"applies_missing": 1}
+
+
+def test_the_search_hint_tells_the_model_how_the_search_works(ctx):
+    system = ctx.system_ask(may_search=True)
+
+    assert "share words with it, in English or Spanish" in system and "share words" not in ctx.system_ask(may_search=False)
+
+
 def test_an_unhashable_language_falls_back_to_english(ctx):
     answer = rv.ask(ctx, FakeLlm({**GOOD, "lang": ["es"]}), FakeSearch(), "p")
 
