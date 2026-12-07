@@ -1,6 +1,18 @@
-# eu-ai-act-agent
+<h1 align="center">Bienvenido a eu-ai-act-agent 👋</h1>
+<p>
+  <a href="https://github.com/cryptoblinx/eu-ai-act-agent/actions/workflows/test.yml" target="_blank">
+    <img alt="Tests" src="https://github.com/cryptoblinx/eu-ai-act-agent/actions/workflows/test.yml/badge.svg" />
+  </a>
+  <a href="https://github.com/cryptoblinx/eu-ai-act-agent/graphs/commit-activity" target="_blank">
+    <img alt="Maintenance" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" />
+  </a>
+  <a href="../LICENSE" target="_blank">
+    <img alt="License: AGPL-3.0" src="https://img.shields.io/github/license/cryptoblinx/eu-ai-act-agent" />
+  </a>
+  <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-blue.svg" />
+</p>
 
-Un agente de información sobre el cumplimiento de la ley europea de IA, de código abierto. Contesta con citas de los textos oficiales. No es asesoría jurídica.
+> Un agente de información sobre el cumplimiento de la ley europea de IA, de código abierto. Contesta con citas de los textos oficiales. No es asesoría jurídica.
 
 [English version](../README.md)
 
@@ -171,8 +183,26 @@ var/    estado local, se crea al primer uso y git lo ignora
 
 Lee [CONTRIBUTING.md](../CONTRIBUTING.md) antes de proponer una fuente o un caso de examen.
 
-## Licencia
+## Autor
 
-El código se publica con la [GNU Affero General Public License v3.0 o posterior](../LICENSE). Si ofreces una versión modificada como servicio en red, tienes que poner su código a disposición de quienes usen ese servicio.
+👤 **cryptoblinx**
+
+* GitHub: [@cryptoblinx](https://github.com/cryptoblinx)
+
+## 🤝 Contribuir
+
+Las contribuciones, los avisos de fallos y las propuestas son bienvenidos.<br />Mira la [página de incidencias](https://github.com/cryptoblinx/eu-ai-act-agent/issues) y lee [CONTRIBUTING.md](../CONTRIBUTING.md) antes de proponer una fuente o un caso de examen.
+
+## Apoya el proyecto
+
+Dale una ⭐️ si te ha servido.
+
+## 📝 Licencia
+
+Copyright © 2026 [cryptoblinx](https://github.com/cryptoblinx).<br />
+Este proyecto se publica con licencia [AGPL-3.0](../LICENSE). Puedes usarlo, cambiarlo y compartirlo; si ofreces una versión modificada como servicio para otros, tienes que publicar tus cambios con la misma licencia.
 
 Los textos oficiales pertenecen a los organismos que los publican y no forman parte de este repositorio. Sus condiciones de reutilización están en [`docs/sources.md`](sources.md).
+
+***
+_Este README sigue el formato de [readme-md-generator](https://github.com/kefranabg/readme-md-generator)_

@@ -1,6 +1,18 @@
-# eu-ai-act-agent
+<h1 align="center">Welcome to eu-ai-act-agent 👋</h1>
+<p>
+  <a href="https://github.com/cryptoblinx/eu-ai-act-agent/actions/workflows/test.yml" target="_blank">
+    <img alt="Tests" src="https://github.com/cryptoblinx/eu-ai-act-agent/actions/workflows/test.yml/badge.svg" />
+  </a>
+  <a href="https://github.com/cryptoblinx/eu-ai-act-agent/graphs/commit-activity" target="_blank">
+    <img alt="Maintenance" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" />
+  </a>
+  <a href="LICENSE" target="_blank">
+    <img alt="License: AGPL-3.0" src="https://img.shields.io/github/license/cryptoblinx/eu-ai-act-agent" />
+  </a>
+  <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-blue.svg" />
+</p>
 
-An open-source compliance information agent for the EU AI Act. It answers with citations from the official texts. Not legal advice.
+> An open-source compliance information agent for the EU AI Act. It answers with citations from the official texts. Not legal advice.
 
 [Versión en español](docs/README.es.md)
 
@@ -171,8 +183,26 @@ var/    local state, created on first use and ignored by git
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) before you propose a source or an exam case.
 
-## Licence
+## Author
 
-The code is under the [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified version as a network service, you have to offer its source to the users of that service.
+👤 **cryptoblinx**
+
+* GitHub: [@cryptoblinx](https://github.com/cryptoblinx)
+
+## 🤝 Contributing
+
+Contributions, issues and feature requests are welcome!<br />Feel free to check the [issues page](https://github.com/cryptoblinx/eu-ai-act-agent/issues), and read [CONTRIBUTING.md](CONTRIBUTING.md) before you propose a source or an exam case.
+
+## Show your support
+
+Give a ⭐️ if this project helped you!
+
+## 📝 License
+
+Copyright © 2026 [cryptoblinx](https://github.com/cryptoblinx).<br />
+This project is [AGPL-3.0](LICENSE) licensed. You can use, change and share it; if you run a modified version as a service for others, you must publish your changes under the same license.
 
 The official texts belong to their publishers and are not part of this repository. Their reuse terms are in [`docs/sources.md`](docs/sources.md).
+
+***
+_This README was generated with ❤️ by [readme-md-generator](https://github.com/kefranabg/readme-md-generator)_
