@@ -64,7 +64,7 @@ class Claude:
     def __call__(self, system: str, user: str, max_tokens: int) -> str:
         import anthropic
 
-        client = anthropic.Anthropic()
+        client = anthropic.Anthropic(max_retries=4)   # the exam runs cases in parallel: ride out short rate limits
         request: dict[str, Any] = {"model": self.model, "max_tokens": max_tokens, "system": system,
                                    "messages": [{"role": "user", "content": user}]}
         if self.effort:

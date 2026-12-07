@@ -49,7 +49,7 @@ def sdk(monkeypatch):
             return Stream(calls["message"])
 
     class Client:
-        def __init__(self):
+        def __init__(self, max_retries=2):
             self.messages = Endpoint("plain")
             self.beta = types.SimpleNamespace(messages=Endpoint("beta"))
 

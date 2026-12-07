@@ -139,6 +139,18 @@ def test_a_refusal_on_one_case_does_not_lose_the_exam():
     assert outcome["correct"] == 2 and outcome["results"][0]["cause"] == "no_valid_answer"
 
 
+def test_an_api_failure_on_one_case_keeps_the_others_and_the_run_does_not_count_as_complete():
+    def answer(question):
+        if question == "q2":
+            raise ConnectionError("rate limited after the retries")
+        return ANSWER
+
+    outcome = ex.run(EXAM, answer, Grader({"q1": "correct", "q3": "correct"}), workers=1)
+
+    assert outcome["correct"] == 2 and outcome["results"][1]["cause"] == "error" and "ConnectionError" in outcome["results"][1]["note"]
+    assert not outcome["complete"] and not outcome["passed"] and "Partial run" in ex.table(outcome)
+
+
 def test_the_exam_runs_in_parallel_and_keeps_the_order_of_the_cases():
     outcome = ex.run(EXAM, lambda q: ANSWER, Grader({"q1": "correct", "q2": "partial", "q3": "incorrect"}), workers=3)
 

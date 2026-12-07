@@ -18,7 +18,7 @@ from eu_ai_act_agent.model import InvalidOutput, Llm, ModelRefused, read_json
 from eu_ai_act_agent.reviewer import Answer
 
 VERDICTS = ("correct", "partial", "incorrect")
-CAUSES = ("none", "not_found", "found_wrong", "outdated_source", "invented", "no_valid_answer", "grader_failed")
+CAUSES = ("none", "not_found", "found_wrong", "outdated_source", "invented", "no_valid_answer", "grader_failed", "error")
 TYPES = ("fact", "not-in-library")
 TOKENS_GRADE = 4000
 WORKERS = 4
@@ -67,17 +67,22 @@ def grade(llm: Llm, case: dict[str, Any], answer: Answer, abbreviations: dict[st
 
 
 def run_case(case: dict[str, Any], answer_question: Callable[[str], Answer], grader: Llm, abbreviations: dict[str, str]) -> dict[str, Any]:
-    """One case, start to finish. An agent with no valid answer, a refusal or a grader that returns nonsense fails this
-    case and is written down; the other cases, already paid for, are not lost. API errors still stop the exam."""
+    """One case, start to finish. Whatever goes wrong in it (no valid answer, a refusal, a grader that returns nonsense,
+    a rate limit after the retries) fails this case and is written down with its cause: the other cases, already paid
+    for, are not lost. A case that failed with cause "error" says nothing about the agent; run it again."""
     failed = {"id": case["id"], "type": case["type"], "verdict": "incorrect", "answer": ""}
     try:
         answer = answer_question(case["question"])
     except (InvalidOutput, ModelRefused) as exc:
         return {**failed, "cause": "no_valid_answer", "note": str(exc)[:300]}
+    except Exception as exc:   # an API or network failure
+        return {**failed, "cause": "error", "note": f"{type(exc).__name__}: {str(exc)[:300]}"}
     try:
         result = grade(grader, case, answer, abbreviations)
     except (InvalidOutput, ModelRefused) as exc:
         return {**failed, "cause": "grader_failed", "note": str(exc)[:300], "answer": answer.text}
+    except Exception as exc:
+        return {**failed, "cause": "error", "note": f"{type(exc).__name__}: {str(exc)[:300]}", "answer": answer.text}
     return {"id": case["id"], "type": case["type"], **result, "answer": answer.text}
 
 
@@ -90,7 +95,7 @@ def run(exam: dict[str, Any], answer_question: Callable[[str], Answer], grader: 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(lambda c: run_case(c, answer_question, grader, abbreviations), cases))
     correct = sum(r["verdict"] == "correct" for r in results)
-    complete = only is None
+    complete = only is None and not any(r["cause"] == "error" for r in results)   # a case lost to an API failure is not a result
     return {"date": date.today().isoformat(), "cases": len(results), "correct": correct, "pass_mark": exam["pass_mark"],
             "complete": complete, "passed": complete and correct >= exam["pass_mark"], "results": results}
 
@@ -102,7 +107,7 @@ def table(outcome: dict[str, Any]) -> str:
     if outcome["complete"]:
         lines.append(f"Pass mark {outcome['pass_mark']}: " + ("passed." if outcome["passed"] else "not passed."))
     else:
-        lines.append("Partial run: the pass mark only counts when all cases are run.")
+        lines.append("Partial run: the pass mark only counts when every case is run and none is lost to an error.")
     return "\n".join(lines)
 
 
