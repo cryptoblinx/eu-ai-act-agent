@@ -157,7 +157,8 @@ def draft(ctx: Context, llm: Llm, search: Search, company_data: str, name: str, 
     chunks = merge(*by_step.values())
     names = {int(s["step"]): s["name"]["en"] for s in ctx.playbook["steps"]}
     position = {(key_of(c), c["text"]): i for i, c in enumerate(chunks)}
-    user = {"company": name, "date_of_the_data": data_date, "company_data": company_data, "accepted_risks": risks,
+    user = {"today": date.today().isoformat(), "company": name, "date_of_the_data": data_date, "company_data": company_data,
+            "accepted_risks": risks,
             "chunks": for_model(chunks),
             "chunks_by_step": {("company data" if n == 0 else f"{n}. {names[n]}"): sorted({position[(key_of(c), c["text"])] for c in found})
                                for n, found in by_step.items()}}

@@ -125,7 +125,7 @@ The three cases missed in the last run were graded partial, and the cause is the
 
 - Case 6 needed Article 113 for a date and got Annex III only.
 - Case 7 asks about a tool that "transcribes" consultations; the guidelines on Article 50 speak of "transcription tools".
-- Case 19 needed the text of the new prohibition in Article 5 and got only the recitals about it.
+- Case 19 needed the text of the new prohibition in Article 5 and got only the recitals about it. It also answered "not applicable yet" for a date that had passed, because the agent was not told what day it was. That is fixed since the run.
 
 Better retrieval is the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
 

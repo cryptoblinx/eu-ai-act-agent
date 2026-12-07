@@ -125,7 +125,7 @@ Los tres casos fallados en la última pasada salieron incompletos, y la causa es
 
 - El caso 6 necesitaba el artículo 113 para una fecha y solo recibió el anexo III.
 - El caso 7 pregunta por una herramienta que «transcribe» consultas; las directrices del artículo 50 hablan de «herramientas de transcripción».
-- El caso 19 necesitaba el texto de la nueva prohibición del artículo 5 y solo recibió los considerandos que hablan de ella.
+- El caso 19 necesitaba el texto de la nueva prohibición del artículo 5 y solo recibió los considerandos que hablan de ella. Además contestó «todavía no es aplicable» para una fecha ya pasada, porque al agente no se le decía qué día era. Eso está corregido desde esa pasada.
 
 Mejorar la búsqueda es la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
 

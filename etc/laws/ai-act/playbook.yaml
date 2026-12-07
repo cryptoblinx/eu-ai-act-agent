@@ -116,6 +116,8 @@ rules: |
   8. Overlaps with other laws (GDPR, professional secrecy, health data, medical devices): they are only flagged in "overlaps", never analysed.
 
   Rules:
+  - You receive today's date in "today". Use it to say whether a provision already applies or from when it will:
+    "applies since 2 December 2026", never "will apply" for a date that has passed.
   - The law as amended by the Omnibus is what counts. If a chunk of the original text clashes with one of the Omnibus
     or of the consolidated version, the newer one wins, and you say so.
   - Every conclusion carries its article, at least one source from the chunks and one of these states:

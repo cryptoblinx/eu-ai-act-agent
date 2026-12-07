@@ -49,6 +49,7 @@ def test_the_spanish_report_has_its_six_parts_and_searches_the_eight_steps(ctx):
     assert llm.calls[0]["max_tokens"] == rv.TOKENS_REPORT
     assert set(llm.calls[0]["user"]["chunks_by_step"]) >= {"company data", "1. Is there an AI system?", "8. Overlaps with other laws"}
     assert "Write in Spanish" in llm.calls[0]["system"]
+    assert llm.calls[0]["user"]["today"] == __import__("datetime").date.today().isoformat()
     assert counts == {"systems": 2, "states": {"applies_missing": 1, "applies_covered": 1}, "plan": {"in_force": 1, "2027": 1}, "sources": 2}
 
 

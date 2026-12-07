@@ -235,6 +235,17 @@ def test_the_name_of_the_source_counts_when_checking_an_article(ctx):
     assert result.states == {"applies_missing": 1}
 
 
+def test_the_model_is_told_what_day_it_is(ctx):
+    from datetime import date
+
+    llm = FakeLlm(GOOD)
+
+    rv.ask(ctx, llm, FakeSearch(), "¿Está ya en vigor la prohibición?")
+
+    assert llm.calls[0]["user"]["today"] == date.today().isoformat()
+    assert 'date in "today"' in llm.calls[0]["system"]
+
+
 def test_the_search_hint_tells_the_model_how_the_search_works(ctx):
     system = ctx.system_ask(may_search=True)
 

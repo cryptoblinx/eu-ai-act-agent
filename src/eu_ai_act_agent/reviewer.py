@@ -13,6 +13,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -335,7 +336,8 @@ def ask(ctx: Context, llm: Llm, search: Search, question: str, org: str | None =
     no_personal_data(question)   # the question travels to the search and to the model
     pb, risks = ctx.playbook, ctx.risks(org)
     chunks = search(question[:MAX_SEARCH], pb["chunks"]["question"])
-    user = {"question": question, "accepted_risks": risks, "chunks": for_model(chunks)}
+    # The model does not know what day it is: without the date it cannot say whether a deadline has already passed.
+    user = {"today": date.today().isoformat(), "question": question, "accepted_risks": risks, "chunks": for_model(chunks)}
     first = llm(ctx.system_ask(may_search=True), json.dumps(user, ensure_ascii=False), TOKENS_ASK)
     requested, reason = _requested(first, int(pb["max_extra_searches"])), None
     if requested:
