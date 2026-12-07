@@ -45,7 +45,7 @@ bin/eu-ai-act-agent exam
 
 En Windows usa `bin\eu-ai-act-agent`. Después de `pip install -e .` también tienes el comando `eu-ai-act-agent` en tu ruta.
 
-El primer refresco descarga 50 documentos y tarda varios minutos. Hace una pausa entre descargas porque EUR-Lex frena a los clientes que piden demasiado rápido.
+El primer refresco descarga 50 documentos y tarda varios minutos. Hace una pausa entre descargas porque EUR-Lex frena a los clientes que piden demasiado rápido. Si aun así EUR-Lex bloquea algún documento, el refresco lo nombra, carga el resto y termina con código 1. Vuelve a ejecutarlo unos minutos después.
 
 Las respuestas salen en el idioma de la pregunta. Los informes salen en inglés salvo que pidas `--lang es`.
 
@@ -88,7 +88,7 @@ La lista de [`etc/laws/ai-act/sources.yaml`](../etc/laws/ai-act/sources.yaml) ti
 
 Los borradores se quedan fuera a propósito. No están en la lista el borrador de directrices de la Comisión sobre la clasificación de alto riesgo ni su borrador de guía sobre incidentes graves.
 
-La búsqueda es por palabras sobre un archivo SQLite local, con raíces en inglés y en español. No usa embeddings ni necesita un servidor. [`docs/sources.md`](sources.md) recoge las condiciones de reutilización de cada organismo.
+La búsqueda es por palabras sobre un archivo SQLite local, con raíces en inglés y en español. No usa embeddings ni necesita un servidor. El playbook da más peso al texto de la ley que a las guías técnicas largas, que de otro modo llenan los resultados. [`docs/sources.md`](sources.md) recoge las condiciones de reutilización de cada organismo.
 
 Para añadir una fuente, añade una entrada a `sources.yaml` y refresca. También puedes cargar tus propias decisiones escritas con `--notes`; el agente las usa como ejemplo y siempre indica que no son ley.
 

@@ -74,6 +74,23 @@ def test_a_source_with_hundreds_of_chunks_does_not_push_the_others_out(tmp_path)
     assert sum(r["path"] == "guidance/short" for r in results) == 3
 
 
+def test_question_words_do_not_count_as_search_terms():
+    assert query_terms("¿De quién es la obligación y qué exige?") == query_terms("obligación exige")
+    assert query_terms("Who must do what, and when does it apply?") == query_terms("apply")
+
+
+def test_a_weight_moves_a_source_up_or_down_and_the_longest_prefix_wins(tmp_path):
+    lib = Library(tmp_path / "library.db")
+    lib.replace(note("official-guidance/aesia/es/guia", "es", [("4.2 Transparencia", "obligaciones de transparencia de los proveedores, transparencia y más transparencia")]))
+    lib.replace(note("law/regulation/es/reglamento", "es", [("Artículo 13", "Los sistemas se diseñarán con un nivel de transparencia suficiente y otras muchas palabras que alargan el texto del artículo")]))
+
+    plain = lib.search("transparencia proveedores", 2)
+    weighted = lib.search("transparencia proveedores", 2, weights={"law/": 5.0, "official-guidance/": 3.0, "official-guidance/aesia/": 0.2})
+
+    assert plain[0]["path"].startswith("official-guidance/aesia/")
+    assert weighted[0]["path"].startswith("law/") and len(weighted) == 2      # the guide is still found, lower down
+
+
 def test_a_limit_of_zero_returns_nothing(tmp_path):
     assert library(tmp_path).search("transparency", 0) == []
 

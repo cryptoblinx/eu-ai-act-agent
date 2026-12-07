@@ -45,7 +45,7 @@ bin/eu-ai-act-agent exam
 
 On Windows use `bin\eu-ai-act-agent`. After `pip install -e .` the command `eu-ai-act-agent` is also on your path.
 
-The first refresh downloads 50 documents and takes several minutes. It pauses between downloads because EUR-Lex throttles fast clients.
+The first refresh downloads 50 documents and takes several minutes. It pauses between downloads because EUR-Lex throttles fast clients. If EUR-Lex still blocks a document, the refresh names it, loads the rest and exits with code 1. Run it again a few minutes later.
 
 Answers come in the language of the question. Reports come in English unless you pass `--lang es`.
 
@@ -88,7 +88,7 @@ The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 5
 
 Drafts are left out on purpose. The Commission's draft guidelines on high-risk classification are not in the list, and neither is its draft guidance on serious incidents.
 
-Search is keyword search over a local SQLite file, stemmed in English and Spanish. There are no embeddings and no server. [`docs/sources.md`](docs/sources.md) gives the reuse terms of each publisher.
+Search is keyword search over a local SQLite file, stemmed in English and Spanish. There are no embeddings and no server. The playbook gives the text of the law more weight than the long technical guides, which otherwise crowd the results. [`docs/sources.md`](docs/sources.md) gives the reuse terms of each publisher.
 
 To add a source, add one entry to `sources.yaml` and refresh. You can also load your own written decisions with `--notes`; the agent uses them as examples and always marks them as not law.
 

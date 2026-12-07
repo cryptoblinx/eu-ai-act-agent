@@ -33,7 +33,8 @@ def _search(law: str, ctx: Context) -> Search:
     if not library.loaded():
         raise ValueError("the library is empty: run `eu-ai-act-agent library refresh` first")
     per_source = int(ctx.playbook["chunks"]["per_source"])
-    return lambda question, limit: library.search(question, limit, per_source)
+    weights = (ctx.playbook.get("search") or {}).get("weights")
+    return lambda question, limit: library.search(question, limit, per_source, weights)
 
 
 def _model_errors(run):

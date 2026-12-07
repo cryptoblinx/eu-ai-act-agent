@@ -21,12 +21,17 @@ import snowballstemmer
 LANGUAGES = {"es": "spanish", "en": "english"}
 SECTION_WEIGHT, BODY_WEIGHT = 4.0, 1.0
 WORD = re.compile(r"[^\W_]+")
+# Words that say nothing about the subject of a question. Checked without accents ("qué" is "que").
 STOPWORDS = frozenset("""
-a al algo ante como con cual cuando de del desde donde el ella ellas ellos en entre era es esa ese eso esta este esto
-ha han hay la las le les lo los mas me mi muy no nos o para pero por que se segun ser si sin sobre son su sus tambien
-te tiene un una uno unas unos y ya
-about an and are as at be been but by can do does for from had has have how if in into is it its of on or our shall
-should than that the their them then there these they this those to was were what when which who will with would you your
+a al algo alguna alguno ante aqui asi aun aunque cada como con cual cuales cuando cuanto de debe deben del desde donde dos
+e el ella ellas ellos en entre era eres es esa esas ese eso esos esta estan estas este esto estos fue ha hace hacer han
+hay la las le les lo los mas me mi mis mismo muy ni no nos nuestra nuestro o otra otro para pero por porque puede pueden
+que quien quienes se sea segun ser si sido sin sobre solo son su sus tal tambien tanto te tengo tener tiene tienen todo
+todos tras tu tus un una unas uno unos usa usan uso usted y ya yo
+about after all also am an and any are as at be been being both but by can could did do does each for from had has have
+he her here him his how i if in into is it its just may me more most must my no nor not of on one only or other our out
+over shall she should so some such than that the their them then there these they this those through to under up us use
+used uses using very was we were what when where which while who whom whose why will with would you your
 """.split())
 
 SCHEMA = """
@@ -58,6 +63,12 @@ def query_terms(question: str) -> list[str]:
         for term in stems(question, lang):
             seen.setdefault(term)
     return list(seen)
+
+
+def _weight(path: str, weights: dict[str, float] | None) -> float:
+    """The weight of the longest prefix of the path that has one; 1 if none does."""
+    best = max((prefix for prefix in weights or {} if path.startswith(prefix)), key=len, default=None)
+    return float(weights[best]) if best is not None else 1.0
 
 
 class Library:
@@ -106,8 +117,11 @@ class Library:
         conn.execute("DELETE FROM chunks WHERE path = ?", (path,))
         conn.execute("DELETE FROM sources WHERE path = ?", (path,))
 
-    def search(self, question: str, limit: int, per_source: int = 4) -> list[dict[str, Any]]:
-        """The best `limit` chunks for a question, at most `per_source` from the same source."""
+    def search(self, question: str, limit: int, per_source: int = 4, weights: dict[str, float] | None = None) -> list[dict[str, Any]]:
+        """The best `limit` chunks for a question, at most `per_source` from the same source.
+
+        `weights` multiplies the score of a source by the start of its path ("law/": 1.5): the text of the law can
+        weigh more than a long technical guide that happens to share words with the question."""
         terms = query_terms(question)
         if not terms or limit <= 0:
             return []
@@ -115,12 +129,14 @@ class Library:
         with closing(self._connect()) as conn:
             # Every match, best first, with only its id and its source: the cap is applied over all of them, so a
             # source with hundreds of chunks (the Regulation) cannot push the guidelines out of the candidates.
-            ranked = conn.execute(
-                "SELECT c.id, c.path FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
-                "WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts, ?, ?)", (match, SECTION_WEIGHT, BODY_WEIGHT)).fetchall()
+            scored = conn.execute(
+                "SELECT c.id, c.path, bm25(chunks_fts, ?, ?) FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+                "WHERE chunks_fts MATCH ?", (SECTION_WEIGHT, BODY_WEIGHT, match)).fetchall()
+            # bm25 is negative and lower is better, so a weight above 1 moves a source up.
+            ranked = sorted(scored, key=lambda row: (row[2] * _weight(row[1], weights), row[0]))
             taken: dict[str, int] = {}
             chosen = []
-            for chunk_id, path in ranked:
+            for chunk_id, path, _ in ranked:
                 if taken.get(path, 0) >= per_source:
                     continue
                 taken[path] = taken.get(path, 0) + 1

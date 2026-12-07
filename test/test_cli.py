@@ -31,6 +31,16 @@ def test_ask_prints_the_answer_with_its_sources(home, monkeypatch, capsys):
     assert code == 0 and "proveedor" in out and "Artículo 50" in out and "no asesoría jurídica" in out
 
 
+def test_the_search_uses_the_weights_and_the_cap_of_the_playbook(home, monkeypatch):
+    seen = []
+    monkeypatch.setattr(Library, "search", lambda self, question, limit, per_source=4, weights=None: seen.append((limit, per_source, weights)) or [])
+    ctx = cli.Context.load()
+
+    cli._search(paths.DEFAULT_LAW, ctx)("question", 10)
+
+    assert seen == [(10, 4, {"law/": 1.5, "official-guidance/aesia/": 0.7, "official-guidance/practices-art-4/": 0.5})]
+
+
 def test_ask_with_an_empty_library_says_what_to_run(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("EU_AI_ACT_AGENT_VAR", str(tmp_path))
     use_llm(monkeypatch, FakeLlm(GOOD))
