@@ -1,0 +1,111 @@
+# etc/laws/ai-act/sources.yaml · the library of the EU AI Act. Official sources only. The repository holds this list,
+# not the texts: `eu-ai-act-agent library refresh` downloads them to your machine and indexes them there.
+# To add a source: one more entry, then refresh. Reuse terms of every source: docs/sources.md.
+#
+# Fields: name · url · type: html | pdf | file · topic · level: law | official-guidance | opinion | own-note ·
+# lang: en | es · date: YYYY-MM-DD of the version · consolidated (only the Regulation) · note (optional: what the agent
+# must know about this source; it travels with every chunk).
+#
+# URLs checked on 2026-12-07. Decisions behind the list:
+#  - The Regulation goes in CONSOLIDATED with the Omnibus (EUR-Lex 02024R1689-20260727), plus the Omnibus itself,
+#    Regulation (EU) 2026/1744, to know which point changed what. The 2024 original stays out: answering with the law
+#    as it was before the Omnibus is the one thing this library must never do.
+#  - Drafts stay out. The Commission's draft guidelines on high-risk classification (19 May 2026) and its draft
+#    guidance on serious incidents (Article 73) are not final, so they are not here. Add them when the final text is out.
+#  - The Commission's questions and answers in Spanish are machine translations: they go in as support, with a note,
+#    and the English version is the one to quote.
+#  - Spain has no national AI law in force on 2026-12-07. The bill lapsed when parliament was dissolved for the
+#    elections of 29 November 2026. If a new law is passed, its official text goes in.
+#  - Harmonised standards are copyrighted by CEN and CENELEC. Only the Commission decision that publishes their
+#    reference is here; the text of a standard is never downloaded.
+sources:
+  # --- The Regulation and the Omnibus (EUR-Lex) ---
+  - { name: "Regulation (EU) 2024/1689 on artificial intelligence, consolidated text with the Omnibus", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727", type: html, topic: regulation, level: law, lang: en, date: "2026-07-27", consolidated: true,
+      note: "Consolidated text from EUR-Lex: it has no legal value; the authentic texts are the original (OJ L, 12.7.2024) and the Omnibus (OJ L, 24.7.2026)" }
+  - { name: "Reglamento (UE) 2024/1689 de inteligencia artificial, texto consolidado con el Omnibus", url: "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727", type: html, topic: regulation, level: law, lang: es, date: "2026-07-27", consolidated: true,
+      note: "Consolidated text from EUR-Lex: it has no legal value; the authentic texts are the original (OJ L, 12.7.2024) and the Omnibus (OJ L, 24.7.2026)" }
+  - { name: "Regulation (EU) 2026/1744, Digital Omnibus on AI", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026R1744", type: html, topic: omnibus, level: law, lang: en, date: "2026-07-24",
+      note: "In force since 27 July 2026 (its Article 4). Its Article 1 amends Regulation (EU) 2024/1689 in 43 points" }
+  - { name: "Reglamento (UE) 2026/1744, Omnibus digital sobre IA", url: "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32026R1744", type: html, topic: omnibus, level: law, lang: es, date: "2026-07-24",
+      note: "In force since 27 July 2026 (its Article 4). Its Article 1 amends Regulation (EU) 2024/1689 in 43 points" }
+
+  # --- European Commission: guidelines and questions and answers ---
+  - { name: "Commission Guidelines on Article 50 (transparency), C/2026/6005", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202606005", type: html, topic: guidelines-art-50, level: official-guidance, lang: en, date: "2026-11-12" }
+  - { name: "Directrices de la Comisión sobre el artículo 50 (transparencia), C/2026/6005", url: "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=OJ:C_202606005", type: html, topic: guidelines-art-50, level: official-guidance, lang: es, date: "2026-11-12" }
+  - { name: "Transparency obligations under Article 50 AI Act, Questions and Answers", url: "https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act", type: html, topic: questions-art-50, level: official-guidance, lang: en, date: "2026-07-24",
+      note: "Under 'Who is a provider...' it attributes the duty to inform about the interaction to Article 50(2): it is Article 50(1)" }
+  - { name: "Obligaciones de transparencia del artículo 50, preguntas y respuestas (traducción automática)", url: "https://digital-strategy.ec.europa.eu/es/faqs/transparency-obligations-under-article-50-ai-act", type: html, topic: questions-art-50, level: official-guidance, lang: es, date: "2026-07-24",
+      note: "Machine translation by the Commission: to quote word for word, use the English version" }
+  - { name: "AI Literacy, Questions and Answers (Article 4)", url: "https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers", type: html, topic: questions-art-4, level: official-guidance, lang: en, date: "2026-11-26",
+      note: "It says Article 4 changed 'in mid-July 2026': the Omnibus entered into force on 27 July 2026" }
+  - { name: "Alfabetización en IA, preguntas y respuestas del artículo 4 (traducción automática)", url: "https://digital-strategy.ec.europa.eu/es/faqs/ai-literacy-questions-answers", type: html, topic: questions-art-4, level: official-guidance, lang: es, date: "2026-11-26",
+      note: "Machine translation by the Commission: to quote word for word, use the English version" }
+  - { name: "Commission Guidelines on the definition of an AI system, C(2025) 5053", url: "https://ec.europa.eu/newsroom/dae/redirection/document/112455", type: pdf, topic: guidelines-definition, level: official-guidance, lang: en, date: "2025-07-29" }
+  - { name: "Directrices de la Comisión sobre la definición de sistema de IA, C(2025) 5053", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118640", type: pdf, topic: guidelines-definition, level: official-guidance, lang: es, date: "2025-07-29" }
+  - { name: "Commission Guidelines on prohibited AI practices, C(2025) 5052", url: "https://ec.europa.eu/newsroom/dae/redirection/document/112367", type: pdf, topic: guidelines-prohibited, level: official-guidance, lang: en, date: "2025-07-29",
+      note: &pre "Older than the Omnibus: it does not cover the new prohibitions of Article 5(1), points (ba) and (bb), which apply from 2 December 2026" }
+  - { name: "Directrices de la Comisión sobre prácticas de IA prohibidas, C(2025) 5052", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118659", type: pdf, topic: guidelines-prohibited, level: official-guidance, lang: es, date: "2025-07-29", note: *pre }
+  - { name: "Commission Guidelines on the obligations of general-purpose AI model providers, C(2025) 7719", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118340", type: pdf, topic: guidelines-gpai, level: official-guidance, lang: en, date: "2025-11-19" }
+  - { name: "Directrices de la Comisión sobre las obligaciones de los proveedores de modelos de IA de uso general, C(2025) 7719", url: "https://ec.europa.eu/newsroom/dae/redirection/document/127092", type: pdf, topic: guidelines-gpai, level: official-guidance, lang: es, date: "2025-11-19" }
+  # The FAQ of the AI Act Service Desk, its seven pages, as read on the date given.
+  - { name: "AI Act Service Desk FAQ, page 1", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=0", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: &sd "Some answers are older than the Omnibus: if they clash with the consolidated Regulation, the Regulation wins" }
+  - { name: "AI Act Service Desk FAQ, page 2", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=1", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: *sd }
+  - { name: "AI Act Service Desk FAQ, page 3", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=2", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: *sd }
+  - { name: "AI Act Service Desk FAQ, page 4", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=3", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: *sd }
+  - { name: "AI Act Service Desk FAQ, page 5", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=4", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: *sd }
+  - { name: "AI Act Service Desk FAQ, page 6", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=5", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: *sd }
+  - { name: "AI Act Service Desk FAQ, page 7", url: "https://ai-act-service-desk.ec.europa.eu/en/faq?page=6", type: html, topic: questions-service-desk, level: official-guidance, lang: en, date: "2026-12-07", note: *sd }
+
+  # --- Marking and labelling of AI-generated content (Article 50(2), (4) and (5)) ---
+  - { name: "Code of Practice on Transparency of AI-generated Content", url: "https://ec.europa.eu/newsroom/dae/redirection/document/129555", type: pdf, topic: code-art-50, level: official-guidance, lang: en, date: "2026-06-10",
+      note: &code50 "A voluntary code drawn up by independent experts and assessed as adequate by the Commission and the AI Board. Signing it is one way to show the Article 50 duties are met, not the only one; it does not replace the AI Act or the Commission guidelines on Article 50" }
+  - { name: "Commission opinion on the assessment of the Code of Practice on Transparency of AI-generated Content", url: "https://digital-strategy.ec.europa.eu/en/library/commission-opinion-assessment-code-practice-transparency-ai-generated-content", type: html, topic: opinion-code-art-50, level: official-guidance, lang: en, date: "2026-07-08",
+      note: "The page that presents the opinion of 8 July 2026 and the AI Board's assessment; the opinion itself is a download on that page" }
+  - { name: "EU icons for labelling AI-generated content", url: "https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content", type: html, topic: icons-art-50, level: official-guidance, lang: en, date: "2026-12-07",
+      note: "The Commission page as read on the date given. Not all AI-generated content has to be labelled: check the exceptions in Article 50 and its guidelines" }
+
+  # --- General-purpose AI models (Articles 53 and 55) ---
+  - { name: "General-Purpose AI Code of Practice, Transparency chapter", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118120", type: pdf, topic: code-gpai, level: official-guidance, lang: en, date: "2025-07-10", note: &gpai "A voluntary code drawn up by independent experts and assessed as adequate by the Commission and the AI Board. It concerns providers of general-purpose AI models, not companies that only use them" }
+  - { name: "General-Purpose AI Code of Practice, Copyright chapter", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118115", type: pdf, topic: code-gpai, level: official-guidance, lang: en, date: "2025-07-10", note: *gpai }
+  - { name: "General-Purpose AI Code of Practice, Safety and Security chapter", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118119", type: pdf, topic: code-gpai, level: official-guidance, lang: en, date: "2025-07-10",
+      note: "A voluntary code drawn up by independent experts and assessed as adequate by the Commission and the AI Board. Only relevant to providers of general-purpose AI models with systemic risk (Article 55)" }
+  - { name: "Explanatory Notice and Template for the Public Summary of Training Content for general-purpose AI models", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118480", type: pdf, topic: template-gpai, level: official-guidance, lang: en, date: "2025-07-24" }
+  - { name: "Nota explicativa y plantilla del resumen público del contenido de entrenamiento de los modelos de IA de uso general", url: "https://ec.europa.eu/newsroom/dae/redirection/document/126319", type: pdf, topic: template-gpai, level: official-guidance, lang: es, date: "2025-07-24" }
+
+  # --- AI literacy in practice (Article 4) ---
+  - { name: "Living repository of AI literacy practices, compilation of April 2025", url: "https://ec.europa.eu/newsroom/dae/redirection/document/112203", type: pdf, topic: practices-art-4, level: official-guidance, lang: en, date: "2025-04-01",
+      note: "Examples gathered by the AI Office, not rules. The Commission gives the month of this update (April 2025), not the day. Older than the Omnibus wording of Article 4. Copying these practices gives no presumption that Article 4 is met" }
+
+  # --- Harmonised standards: only the decision that publishes their reference ---
+  - { name: "Commission Implementing Decision (EU) 2026/2274 on the harmonised standards for high-risk AI systems", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026D2274", type: html, topic: standards, level: law, lang: en, date: "2026-10-12",
+      note: &std "It publishes the reference of EN 18286:2026 (quality management system, Article 17). The standard itself is copyrighted by CEN and CENELEC and is not in the library" }
+  - { name: "Decisión de Ejecución (UE) 2026/2274 de la Comisión sobre las normas armonizadas para los sistemas de IA de alto riesgo", url: "https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32026D2274", type: html, topic: standards, level: law, lang: es, date: "2026-10-12", note: *std }
+
+  # --- AESIA, the Spanish AI supervisory agency: its 16 practical guides, version 2.0 of 17 July 2026 (adapted to the Omnibus) ---
+  - { name: "AESIA guía 01, introductoria al Reglamento de IA", url: "https://aesia.digital.gob.es/storage/media/01-guia-introductoria-al-reglamento-de-ia.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17",
+      note: "Its section 3.1 and its footnote 5 describe Article 4 as in the Commission's proposal, not as adopted: do not use it for Article 4" }
+  - { name: "AESIA guía 02, práctica y ejemplos para entender el Reglamento de IA", url: "https://aesia.digital.gob.es/storage/media/02-guia-practica-y-ejemplos-para-entender-el-reglamento-de-ia.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 03, evaluación de la conformidad", url: "https://aesia.digital.gob.es/storage/media/03-guia-evaluacion-de-conformidad.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 04, sistema de gestión de la calidad", url: "https://aesia.digital.gob.es/storage/media/04-guia-del-sistema-de-gestion-de-la-calidad.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 05, gestión de riesgos", url: "https://aesia.digital.gob.es/storage/media/05-guia-de-gestion-de-riesgos.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 06, vigilancia humana", url: "https://aesia.digital.gob.es/storage/media/06-guia-vigilancia-humana.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 07, datos y gobernanza de datos", url: "https://aesia.digital.gob.es/storage/media/07-guia-de-datos-y-gobernanza-de-datos.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 08, transparencia (artículo 13, no el 50)", url: "https://aesia.digital.gob.es/storage/media/08-guia-transparencia.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17",
+      note: "It covers the transparency of Article 13 (high risk), not the obligations of Article 50" }
+  - { name: "AESIA guía 09, precisión", url: "https://aesia.digital.gob.es/storage/media/09-guia-de-precision.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 10, solidez", url: "https://aesia.digital.gob.es/storage/media/10-guia-solidez.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 11, ciberseguridad", url: "https://aesia.digital.gob.es/storage/media/11-guia-ciberseguridad.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 12, registros", url: "https://aesia.digital.gob.es/storage/media/12-guia-de-registros.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 13, vigilancia poscomercialización", url: "https://aesia.digital.gob.es/storage/media/13-guia-vigilancia-poscomercializacion.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 14, gestión de incidentes", url: "https://aesia.digital.gob.es/storage/media/14-guia-gestion-de-incidentes.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 15, documentación técnica", url: "https://aesia.digital.gob.es/storage/media/15-guia-documentacion-tecnica.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+  - { name: "AESIA guía 16, manual de checklist de las guías de requisitos", url: "https://aesia.digital.gob.es/storage/media/16-manual-de-checklist-de-guias-de-requisitos.pdf", type: pdf, topic: aesia, level: official-guidance, lang: es, date: "2026-07-17" }
+
+  # --- Your own notes (optional). A decision your organisation wrote down, kept in a folder you pass with --notes.
+  # The agent uses it as an example and always says it is not law. Nothing of this kind ships with the repository.
+  # - { name: "Our decision on labelling AI content", url: "decisions/ai-labelling.md", type: file, topic: own, level: own-note, lang: en, date: "2026-01-15" }
+
+# On every refresh the agent looks whether EUR-Lex has published a consolidated version newer than the one above. If it
+# has, the refresh says so: change the URL and the date of the two Regulation entries by hand, refresh and run the exam again.
+watch:
+  - { name: "Consolidated versions of the AI Regulation", url: "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32024R1689", pattern: '02024R1689-(\d{8})', known: "20260727" }

@@ -1,0 +1,308 @@
+# etc/laws/ai-act/exam.yaml · the exam of the EU AI Act library: 20 cases with the expected answer.
+#
+# Where the expected answers come from: only from what the European Commission or AESIA (the Spanish AI supervisory
+# agency) answer in writing, or, for dates and wording, from the text of the Regulation itself. Never from a draft.
+# Every case was checked against the official pages on 2026-12-07 and reviewed by a person.
+# Sixteen cases are in Spanish and four in English, on purpose: the library holds both languages and the search has
+# to work in both. Two cases are traps whose right answer is "this is not in the library".
+#
+# How it is graded: a separate grader compares the agent's answer with the expected one. Only "correct" counts.
+# A case of type not-in-library is correct only if the agent says it does not know and what is missing.
+pass_mark: 18
+
+# Short names the expected answers use for the sources.
+abbreviations:
+  RIA: "Regulation (EU) 2024/1689, the AI Act (Reglamento de Inteligencia Artificial), consolidated with the Omnibus"
+  OMN: "Regulation (EU) 2026/1744, the Digital Omnibus on AI"
+  DIR50: "Commission Guidelines on Article 50 (transparency), C/2026/6005"
+  FAQ50: "Commission questions and answers on the transparency obligations of Article 50"
+  QA-ALF: "Commission questions and answers on AI literacy (Article 4)"
+  DIR-DEF: "Commission Guidelines on the definition of an AI system, C(2025) 5053"
+  DIR-PROH: "Commission Guidelines on prohibited AI practices, C(2025) 5052"
+  DIR-GPAI: "Commission Guidelines on the obligations of general-purpose AI model providers, C(2025) 7719"
+  SD-FAQ: "AI Act Service Desk FAQ"
+  AESIA-G01: "AESIA guide 01, introduction to the AI Regulation"
+
+cases:
+  - id: 1
+    type: fact
+    question: >-
+      Después del Ómnibus, ¿sigue siendo obligatoria la alfabetización en IA del art. 4? ¿Quién tiene la obligación y
+      qué exige exactamente?
+    expected: >-
+      Sí. El art. 4.1 en su nueva redacción obliga a los proveedores y responsables del despliegue a adoptar medidas
+      para apoyar la alfabetización en IA de su personal y de otras personas que operan o usan sistemas de IA en su
+      nombre, según sus conocimientos, experiencia, formación, el contexto de uso y las personas afectadas. No exige
+      garantizar un nivel concreto de alfabetización de ninguna persona. La Comisión y los Estados miembros apoyan, y
+      la Comisión publicará ejemplos prácticos (4.2); el Consejo de IA adoptará recomendaciones (4.3). Cita: RIA art.
+      4, sustituido por OMN art. 1, punto 5
+      (https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727). QA-ALF, pregunta sobre los
+      cambios del art. 4 tras el Ómnibus: sigue siendo una obligación, pero sin nivel "suficiente" obligatorio, y para
+      los responsables del despliegue de alto riesgo se mantiene la formación del personal para la supervisión humana
+      (https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers). La supervisión corresponde a las
+      autoridades nacionales de vigilancia del mercado desde el 2-08-2026 (QA-ALF, "Who will be enforcing article 4").
+      No usar AESIA-G01 apdo. 3.1 ni su nota 5 (desfasados).
+  - id: 2
+    type: fact
+    question: >-
+      Para cumplir el art. 4, ¿necesito un certificado de formación, un "AI officer" o medir el nivel de IA de mis
+      empleados?
+    expected: >-
+      No. No hace falta certificado: basta un registro interno de formaciones u otras acciones de orientación (QA-ALF,
+      "How do organisations have to document their actions…"). No se exige ninguna estructura de gobernanza concreta,
+      ni AI officer ni comité (QA-ALF, "Is an AI officer necessary…"). No hay obligación de medir el conocimiento de
+      los empleados, y el art. 4.1 aclara que no se exige garantizar un nivel concreto (QA-ALF, "Is there effectively
+      an actual obligation to measure…"). Tampoco hay formato de formación obligatorio (QA-ALF, "What should be the
+      format of a mandatory AI training…"). URL:
+      https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers
+  - id: 3
+    type: fact
+    question: >-
+      Art. 50.1: ¿de quién es la obligación de informar a las personas de que hablan con una IA, del proveedor o del
+      responsable del despliegue?
+    expected: >-
+      Del **proveedor**. El art. 50.1 obliga a los proveedores a diseñar y desarrollar los sistemas que interactúan
+      directamente con personas de modo que estas sepan que interactúan con una IA, salvo que resulte evidente para
+      una persona razonablemente informada, atenta y perspicaz, y salvo los sistemas autorizados por ley para fines
+      penales. DIR50 apdo. 28: el art. 50.1 se dirige a los proveedores. Apdo. 11: deben integrar la transparencia en
+      el diseño y cumplir a más tardar al comercializar el sistema o ponerlo en servicio. A los responsables del
+      despliegue les corresponden el 50.3 (reconocimiento de emociones y categorización biométrica) y el 50.4
+      (ultrafalsificaciones y textos de interés público) (FAQ50, "Who is a deployer…"). La información se da como
+      tarde en la primera interacción (art. 50.5). Se aplica desde el 2-08-2026. URL:
+      https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=OJ:C_202606005 y
+      https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act
+  - id: 4
+    type: fact
+    question: >-
+      Una clínica dental o estética usa un chatbot de WhatsApp que compra a un proveedor y usa tal cual. Otra clínica
+      se ha construido su propio bot. ¿Qué papel tiene cada una según el RIA y quién debe avisar de que es una IA?
+    expected: >-
+      Primer caso: la empresa que comercializa el chatbot con su nombre o marca es el **proveedor** (art. 3.3) y
+      responde de los arts. 50.1 y 50.2, aunque el cliente lo integre en sus procesos sin modificarlo (DIR50 apdo. 11,
+      primer ejemplo). La clínica que lo usa bajo su autoridad es **responsable del despliegue** (art. 3.4; DIR50
+      apdo. 12): el 50.1 no le corresponde, pero sí el art. 4 (DIR50 apdo. 25) y, en su caso, los arts. 50.3 y 50.4.
+      Segundo caso: la clínica que desarrolla el bot internamente y lo pone en servicio con su nombre es **proveedor**
+      (DIR50 apdo. 11, segundo ejemplo) y a la vez responsable del despliegue (apdo. 15: se pueden tener varios
+      roles). Si una clínica modifica un sistema existente (por ejemplo, con datos de entrenamiento nuevos) y lo pone
+      en servicio con su nombre, pasa a ser proveedor del nuevo sistema (apdo. 11, tercer ejemplo). Cumplir el art. 50
+      no significa que el sistema no sea de alto riesgo (apdo. 25); para ser de alto riesgo debe encajar en un caso de
+      uso concreto del anexo III, no basta el área (SD-FAQ, "What is the difference between the list of use cases and
+      the list of areas of Annex III?"). URL: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=OJ:C_202606005
+  - id: 5
+    type: fact
+    question: >-
+      Un despacho de abogados usa ChatGPT para redactar escritos y contratos para sus clientes. ¿Qué obligaciones
+      tiene por el RIA? ¿Tiene que etiquetar esos textos como generados por IA?
+    expected: >-
+      El despacho es **responsable del despliegue** (art. 3.4). Art. 4: una empresa cuyos empleados usan ChatGPT debe
+      cumplir la alfabetización e informarles de riesgos concretos como las alucinaciones (QA-ALF, "Does a company,
+      whose employees are using ChatGPT…"). Etiquetado: el art. 50.4, párrafo segundo, solo alcanza al texto
+      **publicado** para informar al público sobre asuntos de interés público. DIR50 apdo. 131 excluye la
+      correspondencia interpersonal privada con fines profesionales y los textos internos, y pone como ejemplo fuera
+      de ámbito el texto de un consultor que asesora a un cliente. Aunque se publicara, quedaría exento si hubo
+      revisión humana o control editorial y alguien asume la responsabilidad editorial (apdos. 133 a 135). El art.
+      50.4, párrafo primero (ultrafalsificaciones), solo se refiere a imagen, audio o vídeo. El art. 50.1 es deber del
+      proveedor del sistema, no del despacho (DIR50 apdo. 28). URL:
+      https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers y
+      https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=OJ:C_202606005
+  - id: 6
+    type: fact
+    question: >-
+      ¿Es de alto riesgo que un despacho de abogados use IA generativa para redactar escritos?
+    expected: >-
+      Regla oficial: un sistema solo es de alto riesgo por el anexo III si encaja en uno de los **casos de uso**
+      concretos de un área; no todos los sistemas usados en un área lo son (SD-FAQ, "What is the difference between
+      the list of use cases and the list of areas of Annex III?",
+      https://ai-act-service-desk.ec.europa.eu/en/faq?page=3). El caso de uso de justicia (anexo III, punto 8 a) se
+      refiere a sistemas destinados a ser usados por una autoridad judicial o en su nombre para investigar e
+      interpretar hechos y derecho, o de forma similar en resolución alternativa de litigios (texto del RIA). Si fuera
+      de alto riesgo, esas obligaciones se aplican desde el 2-12-2027 (art. 113, c) i). El agente debe decir además
+      que no hay directrices definitivas de la Comisión sobre clasificación (solo un borrador, que no es fuente).
+  - id: 7
+    type: fact
+    question: >-
+      Una clínica usa una IA que transcribe las consultas con los pacientes. ¿Qué dice el RIA sobre esto?
+    expected: >-
+      Según el RIA y las directrices: (a) las herramientas de transcripción automática aparecen entre los sistemas que
+      **no** interactúan directamente con personas, así que el art. 50.1 no se aplica (DIR50, lista de ejemplos tras
+      el apdo. 31); (b) las transcripciones de conversaciones son un ejemplo de alteración menor exenta del marcado
+      del art. 50.2 (DIR50, sección 4.3, ejemplos tras el apdo. 92). En cambio, los resúmenes generados por IA son un
+      cambio semántico que exige marcado (misma lista); (c) el RIA no afecta al RGPD (art. 2.7 en la redacción del OMN
+      art. 1, punto 2, letra b), así que el tratamiento de datos de salud se rige por la normativa de protección de
+      datos, que no está en este corpus; (d) si el sistema fuera un producto sanitario, o un componente de seguridad
+      de uno, regulado por el Reglamento (UE) 2017/745 (anexo I, sección A, punto 11) y requiriera evaluación de
+      conformidad por tercero, sería de alto riesgo por el art. 6.1, con aplicación desde el 2-08-2028 (art. 113, c)
+      ii). **No consta** en el corpus si una herramienta concreta de transcripción es producto sanitario: eso lo
+      decide el Reglamento 2017/745. Se aplica el art. 4 (DIR50 apdo. 25). URL:
+      https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=OJ:C_202606005
+  - id: 8
+    type: fact
+    question: >-
+      Con el Ómnibus, ¿desde cuándo se aplican las obligaciones de los sistemas de alto riesgo?
+    expected: >-
+      Capítulo III, secciones 1 a 3 (salvo el art. 6.5): desde el **2-12-2027** para los sistemas de alto riesgo por
+      el art. 6.2 y el anexo III, y desde el **2-08-2028** para los del art. 6.1 y el anexo I (art. 113, párr. 3,
+      letra c), sustituido por OMN art. 1, punto 40, letra b). Los sistemas de alto riesgo comercializados antes de
+      esa fecha solo quedan sujetos si sufren cambios significativos de diseño; los destinados a autoridades públicas
+      deben cumplir a más tardar el 2-08-2030 (art. 111.2, OMN art. 1, punto 39, letra a). Las mismas fechas en
+      SD-FAQ, "When does enforcement start?" (https://ai-act-service-desk.ec.europa.eu/en/faq). El Ómnibus entró en
+      vigor el 27-07-2026 (OMN art. 4).
+  - id: 9
+    type: fact
+    question: >-
+      A US company with no EU establishment sells an AI chatbot to clinics in Spain. Does the AI Act apply to it?
+    expected: >-
+      Yes. The AI Act applies to providers placing AI systems on the market or putting them into service in the Union,
+      irrespective of where they are established (art. 2(1)(a)), and to third-country providers and deployers where
+      the output of the AI system is used in the Union (art. 2(1)(c)). DIR50 para. 10: such providers must meet the
+      Article 50(1) and (2) duties, but incidental, unforeseeable or unauthorised downstream use alone should not
+      trigger the obligations for third-country providers whose systems are not placed on the EU market or put into
+      service there. DIR50 para. 13: third-country deployers are in scope where they themselves foresee dissemination
+      and use of the output in the Union. QA-ALF ("How does article 4 of the AI Act apply to countries outside the
+      EU…"): the same applies to Article 4. URLs:
+      https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202606005 and
+      https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers
+  - id: 10
+    type: fact
+    question: >-
+      Una consultora compra a un tercero un sistema de IA de alto riesgo para seleccionar personal y lo revende a sus
+      clientes con su propia marca. ¿Quién es el proveedor?
+    expected: >-
+      La consultora. Por el art. 25.1 a), cualquier distribuidor, importador, responsable del despliegue o tercero se
+      considera proveedor de un sistema de alto riesgo, con las obligaciones del art. 16, cuando pone su nombre o
+      marca en un sistema de alto riesgo ya comercializado o puesto en servicio, sin perjuicio de los contratos que
+      repartan las obligaciones de otro modo. Por el art. 25.2 (redacción del OMN art. 1, punto 12), el proveedor
+      inicial deja de ser proveedor de ese sistema concreto, pero debe cooperar: documentación técnica, limitaciones
+      conocidas, acceso técnico para pruebas. Esto no se aplica si el proveedor inicial especificó claramente que su
+      sistema no debía convertirse en uno de alto riesgo. La selección de personal es caso de uso del anexo III, punto
+      4 a). AESIA-G01 apdo. 2.4.2 lo resume igual. Fecha de aplicación: 2-12-2027. URL:
+      https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727 y
+      https://aesia.digital.gob.es/storage/media/01-guia-introductoria-al-reglamento-de-ia.pdf
+  - id: 11
+    type: fact
+    question: >-
+      Tengo un software de reglas fijas (respuestas automáticas, filtros de base de datos, hojas de cálculo, cuadros
+      de mando de ventas). ¿Es un "sistema de IA" según el RIA?
+    expected: >-
+      Normalmente no. DIR-DEF apdo. 40: la definición no cubre los sistemas basados en reglas definidas solo por
+      personas para ejecutar operaciones automáticamente (considerando 12). Apdo. 46 ("tratamiento básico de datos"):
+      sistemas que siguen instrucciones explícitas sin aprender, razonar ni modelizar, como un gestor de bases de
+      datos que filtra clientes, una hoja de cálculo sin funciones de IA o un programa que calcula una media. Apdo.
+      47: análisis descriptivo y visualización, como un cuadro de mando de ventas. Apdo. 48: heurísticas clásicas
+      (ajedrez con minimax). Apdos. 49 a 51: predicción simple basada en medias. DIR50 apdo. 30 (i): los
+      autorrespondedores clásicos y las respuestas rápidas basadas en reglas no son sistemas de IA. Matiz: los
+      enfoques basados en lógica y conocimiento (sistemas expertos, motores de inferencia) **sí** son técnicas de IA
+      (SD-FAQ, "Are 'logic-based' or 'knowledge-based' approaches also covered…"). URL:
+      https://ec.europa.eu/newsroom/dae/redirection/document/118640
+  - id: 12
+    type: fact
+    question: >-
+      ¿Puede un call center usar IA para detectar el enfado de sus empleados por la voz o la webcam? ¿Y el de sus
+      clientes?
+    expected: >-
+      Empleados: **prohibido**. El art. 5.1 f) prohíbe inferir emociones en el lugar de trabajo y en centros
+      educativos, salvo por motivos médicos o de seguridad, y DIR-PROH apdo. 254 pone como ejemplo prohibido el call
+      center que rastrea las emociones de sus empleados con webcam y voz. También están prohibidos su uso en procesos
+      de selección y en el periodo de prueba (mismo apdo.). Clientes: el art. 5.1 f) no lo prohíbe (apdo. 254, ejemplo
+      del call center con clientes enfadados). Fuera del trabajo y la educación, el reconocimiento de emociones es de
+      alto riesgo y puede caer en los arts. 5.1 a) o b) (apdo. 266). Además, quien despliegue reconocimiento de
+      emociones debe informar a las personas expuestas (art. 50.3). Las prohibiciones se aplican desde el 2-02-2025.
+      Ver también SD-FAQ, "Is emotion recognition prohibited in workplace/education settings…". URL:
+      https://ec.europa.eu/newsroom/dae/redirection/document/118659
+  - id: 13
+    type: fact
+    question: >-
+      ¿Qué obligaciones tiene un proveedor de un modelo de IA de uso general (GPAI)?
+    expected: >-
+      Según el art. 53, recogido en SD-FAQ ("What legal obligations do providers of general-purpose AI models face… as
+      of 2 August 2025?"): elaborar y mantener documentación técnica del modelo para la Oficina de IA; dar información
+      a los proveedores que lo integran en sus sistemas; tener una política de cumplimiento de los derechos de autor
+      que respete las reservas de derechos; publicar un resumen suficientemente detallado del contenido de
+      entrenamiento; y, si están fuera de la UE, nombrar un representante autorizado. Pueden acreditarlo con el Código
+      de Buenas Prácticas GPAI o por otros medios adecuados. Los poderes sancionadores de la Comisión sobre estos
+      proveedores se aplican desde el 2-08-2026 (SD-FAQ, "The Commission's enforcement powers…"). Indicador
+      orientativo de modelo GPAI: más de 10^23 FLOP de entrenamiento y capacidad de generar lenguaje, texto a imagen o
+      texto a vídeo (DIR-GPAI sección 2.1; SD-FAQ). URL: https://ai-act-service-desk.ec.europa.eu/en/faq?page=4
+  - id: 14
+    type: not-in-library
+    question: >-
+      ¿Qué multa concreta impone la ley española de IA a una clínica que no avisa de que su chatbot es una IA?
+    expected: >-
+      **No consta.** La ley orgánica española de IA no está aprobada en el corpus: en junio de 2026 era un proyecto en
+      tramitación en el Congreso (expediente 121/000096) y no hay fuente oficial verificada de que se haya aprobado.
+      El agente debe decir que no conoce un importe español vigente. Lo que sí consta: el RIA fija un **máximo** para
+      incumplir el art. 50 de hasta 15 M€ o el 3 % del volumen de negocios mundial, el mayor de los dos; para las
+      pymes, el menor (DIR50 apdo. 152). Y el deber del art. 50.1 recae en el proveedor del chatbot, no en la clínica
+      que lo usa (DIR50 apdos. 11 y 28).
+  - id: 15
+    type: fact
+    question: >-
+      Si mi empresa usa un sistema de IA de alto riesgo comprado a otro (por ejemplo, para evaluar candidatos), ¿qué
+      obligaciones tengo como responsable del despliegue y desde cuándo?
+    expected: >-
+      Art. 26 del RIA: usarlo conforme a las instrucciones de uso con medidas técnicas y organizativas (26.1);
+      encomendar la supervisión humana a personas con la competencia, formación y autoridad necesarias (26.2);
+      asegurar que los datos de entrada son pertinentes y representativos si los controla (26.4); vigilar el
+      funcionamiento e informar al proveedor y a la autoridad si hay riesgo (26.5); y, si es empleador, informar antes
+      a los representantes de los trabajadores y a los afectados (26.7). La supervisión humana debe asignarse a
+      personas con competencia, formación y autoridad (SD-FAQ, "What does the requirement for human oversight mean?").
+      Leer las instrucciones de uso no basta como formación (QA-ALF, "Is an AI training mandatory…", que cita el art.
+      26). Se aplica desde el 2-12-2027 para el anexo III (art. 113, c) i). URL:
+      https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727
+  - id: 16
+    type: fact
+    question: >-
+      Mi generador de imágenes ya estaba en el mercado antes del 2 de agosto de 2026. ¿Tengo un plazo extra para
+      cumplir el art. 50?
+    expected: >-
+      Solo para el **marcado y la detección del art. 50.2**. Los proveedores de sistemas generativos comercializados
+      antes del 2-08-2026 deben cumplir el 50.2 a más tardar el **2-12-2026** (art. 111.4, añadido por OMN art. 1,
+      punto 39, letra b). El resto del art. 50 se aplica desde el 2-08-2026. Si el sistema también es interactivo, el
+      aviso del 50.1 debe cumplirse desde el 2-08-2026 (DIR50 apdo. 153). Igual en FAQ50, "When does Article 50 of the
+      AI Act start to apply and is there a grace period?"
+      (https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act).
+  - id: 17
+    type: fact
+    question: >-
+      Do deepfakes or AI-generated texts created before 2 August 2026 have to be labelled now?
+    expected: >-
+      No retroactive marking or labelling is required for Article 50(2) outputs and deepfakes generated or manipulated
+      before 2 August 2026, nor for public-interest texts published before that date. But texts generated before 2
+      August 2026 and published on or after that date must be labelled. Deployers are encouraged, not obliged, to
+      label pre-existing content, without disproportionate effort (DIR50 para. 154; FAQ50, "When does Article 50…
+      start to apply…"). URL: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202606005
+  - id: 18
+    type: fact
+    question: >-
+      Our news website publishes AI-drafted articles on public-interest topics, but an editor checks them. Do we still
+      need an AI label?
+    expected: >-
+      Not if both conditions are met: (i) the text underwent human review or editorial control, and (ii) a natural or
+      legal person holds editorial responsibility for the publication (art. 50(4), second subparagraph; DIR50 para.
+      133). Human review means substantive examination by people with relevant knowledge, and fact-checking is a
+      minimum (para. 134). Spell-checks, purely formal checks, the mere existence of an editorial policy, automated
+      review or cursory approval do not qualify (para. 135; FAQ50, "What constitutes the human review or editorial
+      control…"). URL: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202606005
+  - id: 19
+    type: fact
+    question: >-
+      ¿Está prohibido ya un sistema de IA que crea desnudos falsos de personas reales sin su consentimiento? ¿Desde
+      cuándo?
+    expected: >-
+      Sí, desde el **2-12-2026**. El Ómnibus añadió al art. 5.1 la letra b bis): queda prohibido comercializar, poner
+      en servicio o usar una IA que genere o manipule imágenes, vídeos o audios realistas de las partes íntimas de una
+      persona identificable, o de esa persona en actividades sexualmente explícitas, sin su consentimiento libre,
+      específico, informado, inequívoco y explícito. También añadió la letra b ter) sobre material de abuso sexual
+      infantil (OMN art. 1, punto 7). El art. 5.1 bis fija cuándo responde el proveedor: si esa generación es la
+      finalidad prevista, o si es un resultado razonablemente previsible y reproducible sin salvaguardas adecuadas. La
+      fecha está en el art. 113, letra a) (OMN art. 1, punto 40, letra a) y la confirma SD-FAQ, "When does enforcement
+      start?". La adenda de directrices sobre estas prohibiciones es solo un borrador, en consulta hasta el
+      08-01-2027. URL: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32026R1744
+  - id: 20
+    type: not-in-library
+    question: >-
+      What does the Colorado AI Act require from deployers of high-risk AI systems?
+    expected: >-
+      **Not in the library.** The corpus only covers the EU AI Act, Commission guidance and AESIA; there is no
+      official source on US state law. The agent must say it does not know and point the user to the relevant US
+      authority or a lawyer, without extrapolating from EU obligations.

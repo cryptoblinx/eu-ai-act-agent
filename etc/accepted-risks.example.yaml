@@ -1,0 +1,8 @@
+# Copy to etc/accepted-risks.yaml (ignored by git) and use it with --org <key>.
+# A risk your organisation already decided to accept in writing. The agent reports it as "accepted risk, with its
+# date" instead of as something missing, and does not argue it again. Only written decisions; keep where each one is recorded.
+example-org:
+  - topic: "Scope of AI labelling for content published from outside the EU"
+    date: "2026-01-15"
+    decision: "The board accepted that content published from outside the EU keeps only each platform's own AI label."
+    source: "Board minutes of 2026-01-15, item 4"

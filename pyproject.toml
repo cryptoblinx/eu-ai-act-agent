@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eu-ai-act-agent"
+version = "0.1.0"
+description = "An open-source compliance information agent for the EU AI Act. It answers with citations from the official texts. Not legal advice."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.10"
+dependencies = [
+  "anthropic>=2.0",
+  "pypdf>=5.0",
+  "pyyaml>=6.0",
+  "snowballstemmer>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+eu-ai-act-agent = "eu_ai_act_agent.cli:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["src"]

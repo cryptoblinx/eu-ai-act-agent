@@ -1,0 +1,20 @@
+# Settings the agent reads from the environment. Set them in your shell or your secret manager.
+# This file is a reference: nothing loads it, and it must never hold a real key.
+#
+# Credentials for the Claude API. Not needed if you signed in with `ant auth login`.
+ANTHROPIC_API_KEY=
+# Optional: send requests through your own gateway instead of the Claude API.
+ANTHROPIC_BASE_URL=
+
+# Model that answers questions and drafts reports.
+EU_AI_ACT_AGENT_MODEL=claude-opus-5-5
+# Model that grades the exam. Empty means the model above.
+EU_AI_ACT_AGENT_GRADER_MODEL=
+# Reasoning effort: low, medium, high, xhigh or max. Empty means the model's own default.
+EU_AI_ACT_AGENT_EFFORT=high
+# If the model declines a request: "default" retries on a fallback model, "off" stops.
+# Use off behind a gateway or a cloud platform that does not accept the fallbacks parameter.
+EU_AI_ACT_AGENT_FALLBACKS=default
+
+# Optional: where downloads, the index, exam results and report drafts live. Empty means ./var
+EU_AI_ACT_AGENT_VAR=

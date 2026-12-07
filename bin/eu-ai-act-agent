@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run the agent from a checkout, without installing it. Uses .venv if there is one.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python="python3"
+[ -x "$root/.venv/bin/python" ] && python="$root/.venv/bin/python"
+[ -x "$root/.venv/Scripts/python.exe" ] && python="$root/.venv/Scripts/python.exe"
+PYTHONPATH="$root/src" exec "$python" -m eu_ai_act_agent.cli "$@"
