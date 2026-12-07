@@ -66,6 +66,15 @@ def test_read_json_takes_the_first_object_with_or_without_a_fence():
     assert md.read_json('Here {x} is the answer: {"a": {"b": 2}} and a trailing } brace') == {"a": {"b": 2}}
 
 
+def test_an_answer_cut_mid_json_is_reported_as_cut_and_never_as_one_of_its_inner_objects():
+    cut = '{"answer": "The provider.", "sources": [{"path": "law/x", "section": "Article 50"}, {"path": "law/y", "sec'
+
+    with pytest.raises(md.InvalidOutput, match="was cut"):
+        md.read_json(cut)
+    with pytest.raises(md.InvalidOutput, match="was cut"):
+        md.read_json('```json {"answer": "half an ans')
+
+
 def test_defaults_come_from_the_environment(monkeypatch):
     for name in ("EU_AI_ACT_AGENT_MODEL", "EU_AI_ACT_AGENT_GRADER_MODEL", "EU_AI_ACT_AGENT_EFFORT", "EU_AI_ACT_AGENT_FALLBACKS"):
         monkeypatch.delenv(name, raising=False)

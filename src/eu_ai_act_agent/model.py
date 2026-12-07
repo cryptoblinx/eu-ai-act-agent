@@ -27,19 +27,48 @@ class ModelRefused(RuntimeError):
 
 def read_json(text: str) -> dict[str, Any]:
     """The first JSON object in the answer, with or without a ``` fence around it."""
-    starts = [m.start() for m in re.finditer(r"\{", text)]
-    if not starts:
+    start = text.find("{")
+    if start < 0:
         raise InvalidOutput("the answer contains no JSON")
     decoder, error = json.JSONDecoder(), None
-    for start in starts:      # prose with a stray brace before the object ("Here {x} is: {...}") costs nothing
+    while start >= 0:
         try:
             data, _ = decoder.raw_decode(text, start)
         except json.JSONDecodeError as exc:
+            if not _closes(text, start):
+                # The object never closes: the answer was cut. Looking further would only find one of its inner
+                # objects (a single source) and pass it off as the whole answer.
+                raise InvalidOutput("the answer was cut before its JSON ended (it hit the output limit)") from exc
             error = error or exc
+            # Prose with a stray brace before the object ("Here {x} is: {...}"): try the next brace after the failure.
+            start = text.find("{", max(exc.pos, start + 1))
             continue
         if isinstance(data, dict):
             return data
+        start = text.find("{", start + 1)
     raise InvalidOutput(f"broken JSON: {error}")
+
+
+def _closes(text: str, start: int) -> bool:
+    """Whether the brace at `start` is closed before the text ends, skipping braces inside strings."""
+    depth, in_string, escaped = 0, False, False
+    for char in text[start:]:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "{[":
+            depth += 1
+        elif char in "}]":
+            depth -= 1
+            if depth == 0:
+                return True
+    return False
 
 
 @dataclass(frozen=True)

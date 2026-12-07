@@ -167,4 +167,5 @@ def test_results_are_saved_by_date(tmp_path):
 
     saved = ex.save(outcome, tmp_path / "exam")
 
-    assert saved.name == f"{outcome['date']}.json" and json.loads(saved.read_text(encoding="utf-8"))["correct"] == 3
+    assert re.fullmatch(rf"{outcome['date']}-[0-9]{{6}}[.]json", saved.name)
+    assert json.loads(saved.read_text(encoding="utf-8"))["correct"] == 3

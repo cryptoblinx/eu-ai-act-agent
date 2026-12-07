@@ -24,7 +24,9 @@ from eu_ai_act_agent.paths import DEFAULT_LAW, ROOT, law_dir
 
 STATES = ("applies_covered", "applies_missing", "unsure", "does_not_apply", "accepted_risk")
 WHO = ("company", "consultant", "lawyer")
-TOKENS_ASK, TOKENS_REPORT = 8000, 16000    # current models reason inside max_tokens: a low limit cuts the answer
+# Current models reason inside max_tokens, and requests are streamed, so the limit is generous: with 8,000 a third of
+# the answers of the first exam run were cut mid-JSON. You pay for what is written, not for the limit.
+TOKENS_ASK, TOKENS_REPORT = 32000, 64000
 MAX_SEARCH = 480                           # characters of a question that go into one search
 MAX_COMPANY_DATA = 40000
 # Personal data: the agent only needs data about the company and its tools. Email, phone (Spanish or international),
@@ -38,10 +40,14 @@ PERSONAL_DATA = re.compile(
     r"|\b[A-Z]{2}\d{2}(?:[\s]?[A-Z0-9]{4}){3,7}\b")                         # IBAN
 ARTICLE_WORD = r"(?:art(?:ículo|iculo|icle)s?|arts?)\b\.?"     # article, Articles, artículo, art., arts.
 ANNEX_CITED = re.compile(r"\b(?:anexo|annex)\s+([IVXL]+)\b", re.IGNORECASE)
-# What is not an article number inside a citation: "(1)", the ".4" of "50.4", and "point 4", "apartado 2", "recital 12".
-NOT_AN_ARTICLE = re.compile(r"\([^)]*\)|(?<=\d)\.\d+|\b(?:puntos?|points?|apartados?|paragraphs?|p[áa]rrafos?|letras?|letters?"
-                            r"|considerandos?|recitals?)\s+\d+", re.IGNORECASE)
-NUMBER = re.compile(r"(?<![\d/-])\d{1,3}(?![\d/-])")              # not part of a year, a date or "2024/1689"
+# What is not an article number inside a citation: "(1)", the ".4" of "50.4", and whole lists such as "points 3 and 4",
+# "apartados 4 y 5" or "recital 12". Each is replaced by a break, so the list of articles stops there.
+LIST_JOIN = r"\s*(?:,|;|/|&|\by\b|\be\b|\bo\b|\band\b|\bor\b)\s*"
+NOT_AN_ARTICLE = re.compile(r"\(\s*[0-9ivxlca-z]{1,4}\s*\)|(?<=\d)\.\d+|\b(?:puntos?|points?|apartados?|(?:sub)?paragraphs?|p[áa]rrafos?|letras?|letters?"
+                            r"|considerandos?|recitals?|secci[óo]n(?:es)?|sections?|n[úu]meros?|numbers?)\s+\d+(?:" + LIST_JOIN + r"\d+)*",
+                            re.IGNORECASE)
+# An article word and the numbers that follow it as a list: "Articles 50 and 99", "arts. 53, 54 y 55", "art. 4".
+ARTICLE_LIST = re.compile(rf"\b{ARTICLE_WORD}\s*(\d{{1,3}}(?!\d)(?:{LIST_JOIN}\d{{1,3}}(?![\d/-]))*)", re.IGNORECASE)
 
 Search = Callable[[str, int], list[dict[str, Any]]]   # (question, limit) → chunks: path, section, text, meta
 
@@ -168,19 +174,22 @@ def as_texts(value: Any, where: str) -> list[str]:
 
 
 def articles_named(article: str) -> list[str]:
-    """The article numbers a citation names: "art. 50(1)" → 50, "Articles 50 and 99" → 50 and 99, "art. 3, point 4" → 3."""
-    if not re.search(rf"\b{ARTICLE_WORD}", article, re.IGNORECASE):
-        return []
-    return NUMBER.findall(NOT_AN_ARTICLE.sub(" ", article))
+    """The article numbers a text names, each once: "art. 50(1)" → 50, "Articles 50 and 99" → 50 and 99,
+    "art. 3, points 3 and 4" → 3, "art. 99, apartados 4 y 5" → 99. Only numbers attached to an article word count."""
+    bare = NOT_AN_ARTICLE.sub(" | ", article)
+    numbers = [n for found in ARTICLE_LIST.findall(bare) for n in re.findall(r"\d{1,3}", found)]
+    return list(dict.fromkeys(numbers))
 
 
 def article_backed(article: str, sources: list[dict[str, Any]], known: dict[tuple[str, str], dict[str, Any]], where: str) -> None:
     """Each article or annex a conclusion names has to appear in the section or the text of one of its sources: citing
     the Art. 50 chunk and writing "Art. 99" does not pass."""
     text = " ".join(f"{c['section']} {c['text']}" for c in (known[(s["path"], s["section"])] for s in sources))
+    carried = set(articles_named(text))
     for number in articles_named(article):
-        if not re.search(rf"\b{ARTICLE_WORD}\s*{number}\b", text, re.IGNORECASE):
-            raise InvalidOutput(f"{where}: it says article {number} and none of its sources carries it")
+        if number not in carried:
+            raise InvalidOutput(f"{where}: it says article {number} (in {article!r}) and none of the sources it cites names that "
+                                "article: cite the chunk that carries it, or drop it from the citation")
     for annex in ANNEX_CITED.findall(article):
         if not re.search(rf"\b(?:anexo|annex)\s+{annex}\b", text, re.IGNORECASE):
             raise InvalidOutput(f"{where}: it says annex {annex} and none of its sources carries it")

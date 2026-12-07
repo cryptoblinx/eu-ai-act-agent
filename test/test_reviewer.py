@@ -155,7 +155,10 @@ def test_every_article_of_a_plural_citation_is_checked(ctx, article):
     ("art. 50(1)", ["50"]), ("Art. 50(2), (4) and (5)", ["50"]), ("art. 50.4, párrafo segundo", ["50"]), ("art. 3, punto 4", ["3"]),
     ("Article 3, point 4", ["3"]), ("art. 6(2) y anexo III, punto 4", ["6"]), ("arts. 53 y 55", ["53", "55"]),
     ("art. 4 del Reglamento (UE) 2024/1689", ["4"]), ("Article 113, applicable from 2-12-2027", ["113"]),
-    ("anexo III", []), ("artificial intelligence systems, 5 of them", []), ("", [])])
+    ("anexo III", []), ("artificial intelligence systems, 5 of them", []), ("", []),
+    ("art. 3, puntos 3 y 4", ["3"]), ("art. 99, apartados 4 y 5", ["99"]), ("Article 3, points (3) and (4)", ["3"]),
+    ("art. 26.1, 26.2 y 26.7", ["26"]), ("Articles 53, 54 and 55", ["53", "54", "55"]), ("art. 2(1)(a) and (c)", ["2"]),
+    ("Art. 50(1); Art. 50(5)", ["50"]), ("art. 113, párrafo tercero, letra d)", ["113"]), ("article 5, recitals 28 and 29", ["5"])])
 def test_which_numbers_of_a_citation_are_articles(article, numbers):
     assert rv.articles_named(article) == numbers
 
@@ -170,6 +173,27 @@ def test_a_field_of_the_wrong_type_goes_back_to_the_model_and_never_crashes(ctx,
 
     assert "proveedor" in answer.text and len(llm.calls) == 2
     assert llm.calls[1]["user"]["your_previous_answer_was_rejected_because"]
+
+
+def test_an_article_named_inside_a_list_in_the_cited_chunk_counts_as_carried(ctx):
+    chunk = {"path": "official-guidance/x/en/faq", "section": "What obligations do GPAI providers face?",
+             "text": "Providers of general-purpose AI models (see Articles 53 and 55) must keep technical documentation.",
+             "meta": {"name": "FAQ", "level": "official-guidance", "version_date": "2026-01-01", "url": "https://ec.europa.eu/f"}}
+    answer = {**GOOD, "sources": [], "conclusions": [{"text": "Systemic-risk duties", "article": "Art. 55", "state": "unsure", "sources": [cite(chunk)]}]}
+
+    result = rv.ask(ctx, FakeLlm(answer), FakeSearch(first=[chunk]), "p")
+
+    assert result.states == {"unsure": 1}
+
+
+def test_a_rejected_article_tells_the_model_what_it_wrote(ctx):
+    wrong = {**GOOD, "conclusions": [{"text": "Multa", "article": "art. 99, apartado 4", "state": "unsure", "sources": [cite(CHUNKS[0])]}]}
+    llm = FakeLlm(wrong, GOOD)
+
+    rv.ask(ctx, llm, FakeSearch(), "p")
+
+    reason = llm.calls[1]["user"]["your_previous_answer_was_rejected_because"]
+    assert "article 99" in reason and "'art. 99, apartado 4'" in reason
 
 
 def test_an_unhashable_language_falls_back_to_english(ctx):

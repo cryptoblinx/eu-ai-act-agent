@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ from eu_ai_act_agent.reviewer import Answer
 VERDICTS = ("correct", "partial", "incorrect")
 CAUSES = ("none", "not_found", "found_wrong", "outdated_source", "invented", "no_valid_answer", "grader_failed", "error")
 TYPES = ("fact", "not-in-library")
-TOKENS_GRADE = 4000
+TOKENS_GRADE = 16000
 WORKERS = 4
 
 GRADER = """You grade whether an agent's answer matches the expected answer of an exam.
@@ -112,7 +112,8 @@ def table(outcome: dict[str, Any]) -> str:
 
 
 def save(outcome: dict[str, Any], folder: Path) -> Path:
+    """One file per run, named by date and time: a partial run never overwrites a full one."""
     folder.mkdir(parents=True, exist_ok=True)
-    target = folder / f"{outcome['date']}.json"
+    target = folder / f"{outcome['date']}-{datetime.now().strftime('%H%M%S')}.json"
     target.write_text(json.dumps(outcome, ensure_ascii=False, indent=2), encoding="utf-8")
     return target
