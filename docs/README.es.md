@@ -33,7 +33,7 @@ Este proyecto es independiente. No tiene relación con la Unión Europea, la Com
 - `ask` contesta una pregunta con citas. Cada conclusión lleva un estado: aplica y está cubierto, aplica y falta, dudoso (para el abogado), no aplica o riesgo asumido.
 - `report` redacta el borrador del informe de revisión de una empresa a partir de un archivo de notas que escribes tú: un resumen, una tabla por sistema de IA, un plan por prioridad, los datos en los que se apoya, las versiones que leyó y el aviso. Una persona revisa el borrador antes de que salga.
 - `exam` pasa 20 casos con respuesta conocida y puntúa al agente, para que lo midas antes de fiarte de él.
-- `library` descarga las fuentes oficiales, las indexa en tu equipo y te avisa cuando EUR-Lex publica una versión consolidada más nueva del Reglamento.
+- `library` descarga las fuentes oficiales, las indexa en tu equipo y te avisa cuando EUR-Lex publica una versión consolidada más nueva del Reglamento. `library check` mide la búsqueda sin llamar a ningún modelo.
 
 ## Primeros pasos
 
@@ -60,6 +60,14 @@ En Windows usa `bin\eu-ai-act-agent`. Después de `pip install -e .` también ti
 El primer refresco descarga 50 documentos y tarda varios minutos. Hace una pausa entre descargas porque EUR-Lex frena a los clientes que piden demasiado rápido. Si aun así EUR-Lex bloquea algún documento, el refresco lo nombra, carga el resto y termina con código 1. Vuelve a ejecutarlo unos minutos después.
 
 Las respuestas salen en el idioma de la pregunta. Los informes salen en inglés salvo que pidas `--lang es`.
+
+La búsqueda por significado es opcional. Si tienes [Ollama](https://ollama.com) en marcha, descarga el modelo de embeddings antes del primer refresco y el agente lo usará:
+
+```bash
+ollama pull bge-m3
+```
+
+Sin Ollama el agente busca por palabras y funciona igual que antes. Los detalles están en [Búsqueda por significado](#búsqueda-por-significado).
 
 ## Cómo razona
 
@@ -100,9 +108,32 @@ La lista de [`etc/laws/ai-act/sources.yaml`](../etc/laws/ai-act/sources.yaml) ti
 
 Los borradores se quedan fuera a propósito. No están en la lista el borrador de directrices de la Comisión sobre la clasificación de alto riesgo ni su borrador de guía sobre incidentes graves.
 
-La búsqueda es por palabras sobre un archivo SQLite local, con raíces en inglés y en español. No usa embeddings ni necesita un servidor. El playbook da más peso al texto de la ley que a las guías técnicas largas, que de otro modo llenan los resultados. [`docs/sources.md`](sources.md) recoge las condiciones de reutilización de cada organismo.
+La búsqueda es por palabras sobre un archivo SQLite local, con raíces en inglés y en español. No necesita un servidor. El playbook da más peso al texto de la ley que a las guías técnicas largas, que de otro modo llenan los resultados. [`docs/sources.md`](sources.md) recoge las condiciones de reutilización de cada organismo.
 
 Para añadir una fuente, añade una entrada a `sources.yaml` y refresca. También puedes cargar tus propias decisiones escritas con `--notes`; el agente las usa como ejemplo y siempre indica que no son ley.
+
+## Búsqueda por significado
+
+La búsqueda por palabras solo encuentra un pasaje si comparte palabras con la pregunta. Una pregunta que dice «transcribe» no encuentra unas directrices que dicen «herramientas de transcripción», y una pregunta en español no encuentra un pasaje que solo existe en inglés.
+
+La búsqueda por significado cubre parte de ese hueco. Un modelo de embeddings convierte cada trozo de la biblioteca en un vector, y cada pregunta en otro. Los trozos cuyo vector queda cerca del de la pregunta salen aunque no compartan ninguna palabra con ella. Después el agente une esa lista con la de palabras mediante fusión por puestos (reciprocal rank fusion). El peso de cada fuente y el tope de cuatro trozos por fuente se aplican a la lista unida igual que a la de palabras.
+
+El modelo corre en Ollama, en tu equipo. La llamada es HTTP a `127.0.0.1`, así que el agente no necesita ningún paquete de Python más ni ninguna clave.
+
+Cómo se comporta:
+
+- `library refresh` calcula los vectores después de actualizar el índice. La primera vez procesa todos los trozos, lo que tardó unos cinco minutos para 3.583 trozos en un portátil con GPU. Después solo procesa las fuentes que cambiaron. Se guardan en `var/<ley>/vectors.db`, junto al índice.
+- Una búsqueda usa el significado solo si Ollama responde y todas las fuentes de la biblioteca tienen vectores del modelo configurado. Si no, usa palabras.
+- Cada comando que busca imprime una línea en la salida de errores que dice qué búsqueda usó y por qué, por ejemplo `search: keywords and meaning (bge-m3)` o `search: keywords only (Ollama does not answer at http://127.0.0.1:11434)`. El examen guarda esa misma línea junto a la nota. Dos pasadas solo se pueden comparar si esa línea coincide.
+- Pon `EU_AI_ACT_AGENT_EMBEDDINGS=off` para no usarla nunca, u `on` para que un comando se detenga cuando no pueda usarla.
+
+El modelo por defecto es `bge-m3` porque es multilingüe. Se midió con las mismas preguntas un modelo solo de inglés, `nomic-embed-text`, y no encontró nada que las palabras no hubieran encontrado ya. Si ya tenías una biblioteca antes de instalar Ollama, ejecuta `library refresh` una vez para calcular los vectores.
+
+`library check` pasa la pregunta de cada caso del examen por la búsqueda y dice si los pasajes que una respuesta correcta tiene que citar están entre los diez primeros resultados. No llama a ningún modelo y no cuesta nada. [`etc/laws/ai-act/retrieval.yaml`](../etc/laws/ai-act/retrieval.yaml) recoge lo que necesita cada caso.
+
+```bash
+bin/eu-ai-act-agent library check --detail
+```
 
 ## El examen
 
@@ -127,7 +158,20 @@ Los tres casos fallados en la última pasada salieron incompletos, y la causa es
 - El caso 7 pregunta por una herramienta que «transcribe» consultas; las directrices del artículo 50 hablan de «herramientas de transcripción».
 - El caso 19 necesitaba el texto de la nueva prohibición del artículo 5 y solo recibió los considerandos que hablan de ella. Además contestó «todavía no es aplicable» para una fecha ya pasada, porque al agente no se le decía qué día era. Eso está corregido desde esa pasada.
 
-Mejorar la búsqueda es la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
+La búsqueda por significado se añadió después de esa pasada. `library check`, que solo mira la primera búsqueda de cada caso y es más estricto que el examen, da estas cifras sobre la misma biblioteca, medidas el 10 de diciembre de 2026:
+
+| Búsqueda | Casos con todos los pasajes entre los diez primeros | Pasajes encontrados |
+|---|---|---|
+| Solo palabras | 11 de 18 | 18 de 29 |
+| Palabras y significado (`bge-m3`) | 12 de 18 | 21 de 29 |
+
+Con el significado la búsqueda ya trae el texto de la nueva prohibición del artículo 5 (caso 19) y la entrada del anexo III sobre la administración de justicia (caso 6). Siguen sin salir tres tipos de pasaje:
+
+- El artículo 113, en los casos 6 y 19. Esas preguntas no hablan de fechas, así que ninguna de las dos búsquedas tiene motivo para traer el artículo que las fija.
+- Los dos pasajes sobre transcripción de las directrices del artículo 50 (caso 7). En la lista unida el primero sube del puesto 516 al 55, más cerca pero todavía lejos de los diez primeros.
+- La respuesta de la Comisión de que no hace falta un «AI officer» (caso 2), que sube del puesto 127 al 14, justo fuera.
+
+La búsqueda sigue siendo la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
 
 Pasa el examen tú antes de apoyarte en el agente, y vuelve a pasarlo cada vez que cambies las fuentes, el playbook o el modelo.
 
@@ -143,13 +187,18 @@ El agente lee sus ajustes del entorno. [`etc/environment.example`](../etc/enviro
 | `EU_AI_ACT_AGENT_GRADER_MODEL` | el mismo | El modelo que puntúa el examen. |
 | `EU_AI_ACT_AGENT_EFFORT` | `high` | El esfuerzo de razonamiento: `low`, `medium`, `high`, `xhigh`, `max`, o vacío para el del modelo. |
 | `EU_AI_ACT_AGENT_FALLBACKS` | `default` | Si el modelo rechaza una petición, se reintenta en su modelo de reserva. Pon `off` detrás de una pasarela o de una plataforma en la nube que no acepte el parámetro. |
-| `EU_AI_ACT_AGENT_VAR` | `./var` | Dónde viven las descargas, el índice, los resultados del examen y los borradores. |
+| `EU_AI_ACT_AGENT_VAR` | `./var` | Dónde viven las descargas, el índice, los vectores, los resultados del examen y los borradores. |
+| `EU_AI_ACT_AGENT_EMBEDDINGS` | `auto` | La búsqueda por significado. `auto` la usa si Ollama responde y los vectores existen, `on` detiene el comando que no pueda usarla, `off` no consulta nunca a Ollama. |
+| `EU_AI_ACT_AGENT_EMBED_MODEL` | `bge-m3` | El modelo de embeddings en Ollama. Si lo cambias, el siguiente refresco vuelve a procesar toda la biblioteca. |
+| `EU_AI_ACT_AGENT_OLLAMA_URL` | `http://127.0.0.1:11434` | Dónde escucha Ollama. |
 
 El uso del modelo lo pagas tú. Un `ask` hace entre una y tres llamadas al modelo. Un informe hace una o dos llamadas más grandes. Un examen completo hace hasta 60 llamadas al agente y 20 al evaluador.
 
 ## Tus datos
 
 Tu pregunta, las notas de la empresa y los trozos de la biblioteca viajan al proveedor de modelo que hayas configurado. No sale nada más de tu equipo, y el proyecto no tiene telemetría.
+
+La búsqueda por significado envía a Ollama el texto de la biblioteca, tus preguntas y los primeros 480 caracteres de las notas de la empresa. Con la dirección por defecto, Ollama es un programa de tu propio equipo y no sale nada nuevo de él. Si pones en `EU_AI_ACT_AGENT_OLLAMA_URL` la dirección de otro equipo, ese texto viaja allí. La comprobación de datos personales se hace antes de enviar nada.
 
 El agente se niega a arrancar si una pregunta o un archivo de notas lleva un correo electrónico, un teléfono, un DNI o NIE, o un IBAN. Necesita datos de la empresa y de sus herramientas, nunca de personas. La comprobación prefiere pasarse de estricta: una cifra de nueve dígitos que empiece por 6, 7, 8 o 9 puede activarla, y se arregla escribiendo la frase de otra forma.
 
@@ -162,7 +211,8 @@ Si tu organización ha decidido por escrito asumir un riesgo, anótalo en `etc/a
 ## Límites
 
 - La biblioteca es una foto de un día. Las guías cambian, así que refresca a menudo y lee los avisos que imprime el refresco.
-- La búsqueda por palabras falla con una pregunta formulada de manera muy distinta al texto. El agente puede pedir hasta tres búsquedas más por pregunta, lo que ayuda, y el examen mide cuántas veces sigue fallando.
+- La búsqueda por palabras falla con una pregunta formulada de manera muy distinta al texto. La búsqueda por significado recupera algunos de esos pasajes, no todos. El agente también puede pedir hasta tres búsquedas más por pregunta, y el examen mide cuántas veces sigue fallando.
+- Con el ajuste por defecto, la misma pregunta puede traer trozos distintos en un equipo con Ollama y en otro sin él. La línea que imprime cada comando dice qué búsqueda usó.
 - Solo se indexan inglés y español.
 - La parte nacional cubre solo España, con las guías de AESIA. España no tenía una ley nacional de IA en vigor cuando se comprobó la lista.
 - El agente señala los cruces con el RGPD y con otras leyes. No los analiza.

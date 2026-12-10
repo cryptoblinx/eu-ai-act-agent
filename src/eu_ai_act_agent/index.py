@@ -1,9 +1,13 @@
 """The local library: chunks of the official texts in one SQLite file, with keyword search in Spanish and English.
 
-No server and no embeddings. Each chunk is stemmed with the stemmer of its own language; a question is stemmed with both,
+No server. Each chunk is stemmed with the stemmer of its own language; a question is stemmed with both,
 so a question in English finds the English text and one in Spanish finds the Spanish text. The section title (the article
 number, the recital, the FAQ question) weighs more than the body, and one source can fill only a few of the results so
 that a long text such as the Regulation does not crowd out the guidelines.
+
+Search by meaning is optional and lives in vectors.py. When a search receives it, the two rankings are fused here by
+reciprocal rank, so a chunk that shares no word with the question can still come back, and the weights and the cap
+per source apply to the result exactly as they do to keywords alone.
 """
 from __future__ import annotations
 
@@ -14,12 +18,13 @@ import unicodedata
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import snowballstemmer
 
 LANGUAGES = {"es": "spanish", "en": "english"}
 SECTION_WEIGHT, BODY_WEIGHT = 4.0, 1.0
+RRF_K = 60    # reciprocal rank fusion: a chunk scores 1 / (RRF_K + its place) in each ranking; 60 is the usual constant
 WORD = re.compile(r"[^\W_]+")
 # Words that say nothing about the subject of a question. Checked without accents ("qué" is "que").
 STOPWORDS = frozenset("""
@@ -117,26 +122,37 @@ class Library:
         conn.execute("DELETE FROM chunks WHERE path = ?", (path,))
         conn.execute("DELETE FROM sources WHERE path = ?", (path,))
 
-    def search(self, question: str, limit: int, per_source: int = 4, weights: dict[str, float] | None = None) -> list[dict[str, Any]]:
+    def chunks(self, path: str) -> list[dict[str, Any]]:
+        """The chunks of one source, in order, each with the id the search knows it by."""
+        with closing(self._connect()) as conn:
+            rows = conn.execute("SELECT id, section, text, meta FROM chunks WHERE path = ? ORDER BY id", (path,)).fetchall()
+        return [{"id": chunk_id, "section": section, "text": text, "meta": json.loads(meta)} for chunk_id, section, text, meta in rows]
+
+    def search(self, question: str, limit: int, per_source: int = 4, weights: dict[str, float] | None = None,
+               by_meaning: Callable[[str], list[int]] | None = None) -> list[dict[str, Any]]:
         """The best `limit` chunks for a question, at most `per_source` from the same source.
 
         `weights` multiplies the score of a source by the start of its path ("law/": 1.5): the text of the law can
-        weigh more than a long technical guide that happens to share words with the question."""
+        weigh more than a long technical guide that happens to share words with the question.
+        `by_meaning` is the optional second search: it returns chunk ids, closest in meaning first, and its ranking
+        is fused with the keyword ranking. Without it the search is by keywords alone."""
         terms = query_terms(question)
-        if not terms or limit <= 0:
+        if limit <= 0 or (not terms and by_meaning is None):
             return []
-        match = " OR ".join(f'"{term}"' for term in terms)
         with closing(self._connect()) as conn:
             # Every match, best first, with only its id and its source: the cap is applied over all of them, so a
             # source with hundreds of chunks (the Regulation) cannot push the guidelines out of the candidates.
             scored = conn.execute(
                 "SELECT c.id, c.path, bm25(chunks_fts, ?, ?) FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
-                "WHERE chunks_fts MATCH ?", (SECTION_WEIGHT, BODY_WEIGHT, match)).fetchall()
-            # bm25 is negative and lower is better, so a weight above 1 moves a source up.
-            ranked = sorted(scored, key=lambda row: (row[2] * _weight(row[1], weights), row[0]))
+                "WHERE chunks_fts MATCH ?", (SECTION_WEIGHT, BODY_WEIGHT, " OR ".join(f'"{term}"' for term in terms))).fetchall() if terms else []
+            if by_meaning is None:
+                # bm25 is negative and lower is better, so a weight above 1 moves a source up.
+                ranked = [(chunk_id, path) for chunk_id, path, _ in sorted(scored, key=lambda row: (row[2] * _weight(row[1], weights), row[0]))]
+            else:
+                ranked = self._fused(conn, scored, by_meaning(question), weights)
             taken: dict[str, int] = {}
             chosen = []
-            for chunk_id, path, _ in ranked:
+            for chunk_id, path in ranked:
                 if taken.get(path, 0) >= per_source:
                     continue
                 taken[path] = taken.get(path, 0) + 1
@@ -147,3 +163,17 @@ class Library:
             rows = {row[0]: row[1:] for row in conn.execute(f"SELECT id, path, section, text, meta FROM chunks WHERE id IN ({marks})", chosen)}
         return [{"path": path, "section": section, "text": text, "meta": json.loads(meta)}
                 for path, section, text, meta in (rows[chunk_id] for chunk_id in chosen)]
+
+    @staticmethod
+    def _fused(conn: sqlite3.Connection, scored: list[tuple[int, str, float]], close: list[int],
+               weights: dict[str, float] | None) -> list[tuple[int, str]]:
+        """Keywords and meaning as one ranking. Each chunk scores by its place in each of the two (reciprocal rank
+        fusion), and the weight of its source multiplies the sum, once."""
+        paths = dict(conn.execute("SELECT id, path FROM chunks"))
+        by_keywords = [chunk_id for chunk_id, _, _ in sorted(scored, key=lambda row: (row[2], row[0]))]
+        score: dict[int, float] = {}
+        for ranking in (by_keywords, [chunk_id for chunk_id in close if chunk_id in paths]):
+            for place, chunk_id in enumerate(ranking, 1):
+                score[chunk_id] = score.get(chunk_id, 0.0) + 1.0 / (RRF_K + place)
+        return [(chunk_id, paths[chunk_id])
+                for chunk_id in sorted(score, key=lambda i: (-score[i] * _weight(paths[i], weights), i))]

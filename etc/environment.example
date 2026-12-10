@@ -16,5 +16,15 @@ EU_AI_ACT_AGENT_EFFORT=high
 # Use off behind a gateway or a cloud platform that does not accept the fallbacks parameter.
 EU_AI_ACT_AGENT_FALLBACKS=default
 
+# Search by meaning, next to the keyword search. It needs Ollama (https://ollama.com) running on this machine with the
+# embedding model pulled: `ollama pull bge-m3`. No key, and nothing is sent outside the machine.
+# auto: used when Ollama answers and `library refresh` has made the vectors; otherwise keywords only, and it says so.
+# on: a command stops if it cannot search by meaning. off: keywords only, and Ollama is never asked.
+EU_AI_ACT_AGENT_EMBEDDINGS=auto
+# The embedding model in Ollama. A multilingual one, because questions in Spanish have to find passages in English.
+EU_AI_ACT_AGENT_EMBED_MODEL=bge-m3
+# Where Ollama listens. If you point this at another machine, the library text and your questions travel there.
+EU_AI_ACT_AGENT_OLLAMA_URL=http://127.0.0.1:11434
+
 # Optional: where downloads, the index, exam results and report drafts live. Empty means ./var
 EU_AI_ACT_AGENT_VAR=

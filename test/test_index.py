@@ -136,3 +136,91 @@ def test_search_syntax_in_a_question_is_treated_as_plain_words(tmp_path):
     lib = library(tmp_path)
 
     assert lib.search('"transparency" AND NEAR( -providers *', 5)[0]["section"] == "Article 50. Transparency obligations"
+
+
+# Search by meaning, next to the keywords. `by_meaning` gives chunk ids, best first; here it is written by hand.
+
+def ids(lib):
+    return {row["section"]: row["id"] for path in lib.loaded() for row in lib.chunks(path)}
+
+
+def meaning_library(tmp_path):
+    lib = Library(tmp_path / "library.db")
+    lib.replace(note("guidance/art-50/en", "en", [
+        ("3.1.1 Direct interaction", "Transcription tools do not interact directly with natural persons."),
+        ("4.3 Exceptions", "Standard adjustments to colour and contrast.")], name="Guidelines"))
+    lib.replace(note("law/regulation/es/reglamento", "es", [
+        ("Artículo 50. Obligaciones de transparencia", "Los proveedores informarán a las personas."),
+        ("Artículo 4. Alfabetización", "Los proveedores adoptarán medidas.")], name="Reglamento"))
+    return lib
+
+
+def test_chunks_lists_a_source_with_the_ids_the_search_uses(tmp_path):
+    lib = meaning_library(tmp_path)
+
+    rows = lib.chunks("guidance/art-50/en")
+
+    assert [r["section"] for r in rows] == ["3.1.1 Direct interaction", "4.3 Exceptions"]
+    assert rows[0]["meta"]["name"] == "Guidelines" and isinstance(rows[0]["id"], int)
+
+
+def test_meaning_brings_a_chunk_that_shares_no_word_with_the_question(tmp_path):
+    lib = meaning_library(tmp_path)
+    question = "Una clínica usa una IA que transcribe consultas"
+    wanted = ids(lib)["3.1.1 Direct interaction"]
+
+    assert all(r["section"] != "3.1.1 Direct interaction" for r in lib.search(question, 5))
+    assert lib.search(question, 5, by_meaning=lambda q: [wanted])[0]["section"] == "3.1.1 Direct interaction"
+
+
+def test_a_chunk_both_searches_agree_on_goes_first(tmp_path):
+    lib = meaning_library(tmp_path)
+    by_id = ids(lib)
+    order = [by_id["4.3 Exceptions"], by_id["Artículo 50. Obligaciones de transparencia"], by_id["Artículo 4. Alfabetización"]]
+
+    results = lib.search("obligaciones de transparencia proveedores", 3, by_meaning=lambda q: order)
+
+    assert results[0]["section"] == "Artículo 50. Obligaciones de transparencia"      # first by keywords, second by meaning
+    assert {r["section"] for r in results} >= {"4.3 Exceptions", "Artículo 4. Alfabetización"}
+
+
+def test_the_question_reaches_the_meaning_search_as_written(tmp_path):
+    seen = []
+
+    meaning_library(tmp_path).search("¿Qué exige el artículo 50?", 3, by_meaning=lambda q: seen.append(q) or [])
+
+    assert seen == ["¿Qué exige el artículo 50?"]
+
+
+def test_the_cap_per_source_holds_with_meaning(tmp_path):
+    lib = Library(tmp_path / "library.db")
+    lib.replace(note("law/long", "en", [(f"Article {n}", "transparency obligations for providers") for n in range(1, 9)]))
+    lib.replace(note("guidance/short", "en", [("1 Scope", "an unrelated note")]))
+    everything = sorted(ids(lib).values())
+
+    results = lib.search("transparency obligations", 10, per_source=4, by_meaning=lambda q: everything)
+
+    assert sum(r["path"] == "law/long" for r in results) == 4 and any(r["path"] == "guidance/short" for r in results)
+
+
+def test_the_weights_still_move_a_source_with_meaning(tmp_path):
+    lib = meaning_library(tmp_path)
+    by_id = ids(lib)
+    order = [by_id["3.1.1 Direct interaction"], by_id["Artículo 50. Obligaciones de transparencia"]]
+
+    plain = lib.search("zzz", 2, by_meaning=lambda q: order)
+    weighted = lib.search("zzz", 2, weights={"law/": 5.0}, by_meaning=lambda q: order)
+
+    assert plain[0]["path"] == "guidance/art-50/en" and weighted[0]["path"].startswith("law/")
+
+
+def test_a_question_without_search_terms_can_still_be_found_by_meaning(tmp_path):
+    lib = meaning_library(tmp_path)
+
+    assert lib.search("¿¿?? the of la", 5, by_meaning=lambda q: [ids(lib)["4.3 Exceptions"]])[0]["section"] == "4.3 Exceptions"
+
+
+def test_ids_the_library_no_longer_has_are_ignored(tmp_path):
+    lib = meaning_library(tmp_path)
+
+    assert lib.search("zzz", 5, by_meaning=lambda q: [999999]) == []
