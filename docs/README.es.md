@@ -143,14 +143,15 @@ Un evaluador aparte compara cada respuesta con la esperada. La nota de corte es 
 
 ### Cómo va
 
-La última pasada completa sacó **17 de 20**. La nota de corte es 18, así que el agente todavía no aprueba su propio examen.
+La última pasada completa sacó **16 de 20**, con la búsqueda por significado activada. La anterior, solo con palabras, sacó 17. La nota de corte es 18, así que el agente todavía no aprueba su propio examen.
 
 | Pasada | Fecha | Resultado | Notas |
 |---|---|---|---|
 | Primera pasada completa | 7 de diciembre de 2026 | 11 de 20 | Siete de los nueve fallos eran de esta herramienta: respuestas cortadas por un tope de salida bajo y una comprobación de citas que leía mal listas como «puntos 3 y 4». |
-| Pasada completa tras los arreglos | 7 de diciembre de 2026 | 17 de 20 | Commit `701b923`. Ninguna respuesta cortada ni rechazada. |
+| Pasada completa tras los arreglos | 7 de diciembre de 2026 | 17 de 20 | Commit `701b923`. Solo palabras. Ninguna respuesta cortada ni rechazada. |
+| Pasada completa con búsqueda por significado | 11 de diciembre de 2026 | 16 de 20 | Palabras y significado (`bge-m3`). Los casos 2, 6, 7 y 13 salieron incompletos. |
 
-Las dos pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las 50 fuentes descargadas ese día. El resultado se mueve uno o dos casos entre pasadas: dos casos que salieron incompletos en una repetición parcial anterior salieron correctos en la última.
+Las tres pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las 50 fuentes descargadas ese día. El resultado se mueve uno o dos casos entre pasadas: dos casos que salieron incompletos en una repetición parcial anterior salieron correctos en la última.
 
 Los tres casos fallados en la última pasada salieron incompletos, y la causa es la misma en los tres. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae:
 
@@ -164,6 +165,8 @@ La búsqueda por significado se añadió después de esa pasada. `library check`
 |---|---|---|
 | Solo palabras | 11 de 18 | 18 de 29 |
 | Palabras y significado (`bge-m3`) | 12 de 18 | 21 de 29 |
+
+El examen todavía no muestra una mejora. La pasada con búsqueda por significado sacó 16, uno menos que la anterior, y una pasada de cada lado no permite distinguir una diferencia de un caso de lo que el resultado se mueve entre pasadas. El caso 19 pasó de incompleto a correcto, porque el agente ya recibe el texto de la nueva prohibición. Los casos 2 y 13 pasaron de correctos a incompletos. En los dos, la primera búsqueda con significado trae los mismos pasajes que la de palabras o mejores (en el caso 13, el artículo sobre los representantes autorizados sale segundo), así que esos dos fallos no vienen de la búsqueda.
 
 Con el significado la búsqueda ya trae el texto de la nueva prohibición del artículo 5 (caso 19) y la entrada del anexo III sobre la administración de justicia (caso 6). Siguen sin salir tres tipos de pasaje:
 

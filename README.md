@@ -143,14 +143,15 @@ A separate grader compares each answer with the expected one. The pass mark is 1
 
 ### Where it stands
 
-The latest full run got **17 of 20**. The pass mark is 18, so the agent does not pass its own exam yet.
+The latest full run got **16 of 20**, with search by meaning on. The one before it, with keywords only, got 17. The pass mark is 18, so the agent does not pass its own exam yet.
 
 | Run | Date | Result | Notes |
 |---|---|---|---|
 | First full run | 7 December 2026 | 11 of 20 | Seven of the nine misses were faults in this tool: answers cut by a low output limit, and a citation check that misread lists such as "points 3 and 4". |
-| Full run after the fixes | 7 December 2026 | 17 of 20 | Commit `701b923`. No answer was cut or rejected. |
+| Full run after the fixes | 7 December 2026 | 17 of 20 | Commit `701b923`. Keywords only. No answer was cut or rejected. |
+| Full run with search by meaning | 11 December 2026 | 16 of 20 | Keywords and meaning (`bge-m3`). Cases 2, 6, 7 and 13 were graded partial. |
 
-Both runs used `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day. Results move by a case or two between runs: two cases graded partial in an earlier partial rerun came out correct in the last run.
+All three runs used `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day. Results move by a case or two between runs: two cases graded partial in an earlier partial rerun came out correct in the last run.
 
 The three cases missed in the last run were graded partial, and the cause is the same in all three. The passage that answers them is in the library and the keyword search does not bring it up:
 
@@ -164,6 +165,8 @@ Search by meaning was added after that run. `library check`, which looks only at
 |---|---|---|
 | Keywords only | 11 of 18 | 18 of 29 |
 | Keywords and meaning (`bge-m3`) | 12 of 18 | 21 of 29 |
+
+The exam does not show a gain yet. The run with search by meaning scored 16, one less than the run before it, and one run on each side cannot separate a difference of one case from the movement between runs. Case 19 went from partial to correct, because the agent now receives the text of the new prohibition. Cases 2 and 13 went from correct to partial. In both, the first search with meaning brings the same passages as keywords alone or better ones (for case 13, the article on authorised representatives is second in the list), so the search did not cause those two misses.
 
 With meaning the search now brings the text of the new prohibition in Article 5 (case 19) and the Annex III entry on the administration of justice (case 6). It still misses three kinds of passage:
 
