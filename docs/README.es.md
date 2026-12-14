@@ -22,6 +22,8 @@ Funciona desde la línea de comandos y está pensado para quien se maneja bien a
 
 ## Qué es y qué no es
 
+Hoy cubre la ley europea de IA tal como se aplica en España: el Reglamento y las guías de la Comisión, que son las mismas en todos los Estados miembros, más las guías de AESIA, la agencia española de supervisión. No sabe nada de las normas nacionales ni de las autoridades de otros países.
+
 Es una ayuda para investigar. Lee textos oficiales y te dice qué obligación parece aplicarse y en qué estado está. Las conclusiones las valida un abogado.
 
 Nunca dice que una empresa «cumple». La palabra está en una lista de expresiones vetadas, junto con «compliant», «es legal» y sus variantes. Una respuesta que use alguna vuelve al modelo con el motivo y, si el modelo insiste, se rechaza.
@@ -51,7 +53,7 @@ Inicia sesión en la API de Claude con `ant auth login`, o define `ANTHROPIC_API
 ```bash
 bin/eu-ai-act-agent library refresh
 bin/eu-ai-act-agent ask "¿Quién tiene que avisar de que se habla con un chatbot, el proveedor o el responsable del despliegue?"
-bin/eu-ai-act-agent report "Clínica Dental Ejemplo" notas.md --date 2026-12-10 --lang es
+bin/eu-ai-act-agent report "Clínica Dental Ejemplo" docs/examples/notas-clinica.md --date 2026-12-10 --lang es
 bin/eu-ai-act-agent exam
 ```
 
@@ -193,7 +195,7 @@ Lee [CONTRIBUTING.md](../CONTRIBUTING.md) antes de proponer una fuente o un caso
 
 ## Autor
 
-👤 **cryptoblinx**
+👤 **Jose Zancudo**
 
 * GitHub: [@cryptoblinx](https://github.com/cryptoblinx)
 
@@ -207,7 +209,7 @@ Dale una ⭐️ si te ha servido.
 
 ## 📝 Licencia
 
-Copyright © 2026 [cryptoblinx](https://github.com/cryptoblinx).<br />
+Copyright © 2026 [Jose Zancudo](https://github.com/cryptoblinx).<br />
 Este proyecto se publica con licencia [AGPL-3.0](../LICENSE). Puedes usarlo, cambiarlo y compartirlo; si ofreces una versión modificada como servicio para otros, tienes que publicar tus cambios con la misma licencia.
 
 Los textos oficiales pertenecen a los organismos que los publican y no forman parte de este repositorio. Sus condiciones de reutilización están en [`docs/sources.md`](sources.md).

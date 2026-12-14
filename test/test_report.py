@@ -139,3 +139,13 @@ def test_a_pipe_in_a_cell_does_not_break_the_table(ctx):
     text, _ = rp.draft(ctx, FakeLlm(piped), SearchEveryStep(), "datos", "E", "2026-12-10")
 
     assert "| Bot / chat |" in text
+
+
+@pytest.mark.parametrize("name", ["clinic-notes.md", "notas-clinica.md"])
+def test_the_example_notes_that_ship_carry_no_personal_data(name):
+    from eu_ai_act_agent.paths import ROOT
+
+    text = (ROOT / "docs" / "examples" / name).read_text(encoding="utf-8")
+
+    rv.no_personal_data(text)
+    assert len(text) < rv.MAX_COMPANY_DATA

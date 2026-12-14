@@ -22,6 +22,8 @@ It runs from the command line and is meant for people who are comfortable there:
 
 ## What it is and what it is not
 
+Its scope today is the EU AI Act as it applies in Spain: the Regulation and the Commission's guidance, which are the same in every member state, plus the guides of AESIA, the Spanish supervisory agency. It knows nothing about the national rules or the authorities of other countries.
+
 It is a research aid. It reads official texts and tells you which obligation seems to apply and in what state it is. A lawyer validates the conclusions.
 
 It never says a company is "compliant". The word is on a blocklist, together with "complies", "is legal" and their Spanish equivalents. An answer that uses one is sent back to the model with the reason and rejected if the model insists.
@@ -51,7 +53,7 @@ Sign in to the Claude API with `ant auth login`, or set `ANTHROPIC_API_KEY` in y
 ```bash
 bin/eu-ai-act-agent library refresh
 bin/eu-ai-act-agent ask "Who has to tell people they are talking to a chatbot, the provider or the deployer?"
-bin/eu-ai-act-agent report "Example Dental Clinic" notes.md --date 2026-12-10
+bin/eu-ai-act-agent report "Example Dental Clinic" docs/examples/clinic-notes.md --date 2026-12-10
 bin/eu-ai-act-agent exam
 ```
 
@@ -193,7 +195,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before you propose a source or an exam ca
 
 ## Author
 
-👤 **cryptoblinx**
+👤 **Jose Zancudo**
 
 * GitHub: [@cryptoblinx](https://github.com/cryptoblinx)
 
@@ -207,7 +209,7 @@ Give a ⭐️ if this project helped you!
 
 ## 📝 License
 
-Copyright © 2026 [cryptoblinx](https://github.com/cryptoblinx).<br />
+Copyright © 2026 [Jose Zancudo](https://github.com/cryptoblinx).<br />
 This project is [AGPL-3.0](LICENSE) licensed. You can use, change and share it; if you run a modified version as a service for others, you must publish your changes under the same license.
 
 The official texts belong to their publishers and are not part of this repository. Their reuse terms are in [`docs/sources.md`](docs/sources.md).

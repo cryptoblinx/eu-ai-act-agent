@@ -11,6 +11,13 @@ chunks:
   per_source: 4       # at most this many chunks of one source per search: the Regulation is a single source
 max_extra_searches: 3   # once per question; after that it answers with what it has
 
+# Passages the agent receives with every question, whatever the search finds. Every obligation needs the date from
+# which it applies, and a question about a chatbot or a hiring tool shares no words with the article that sets the
+# dates, so the search alone leaves it out. Matched by the start of the source path and of the section title.
+always:
+  - { path: "law/regulation/en/", section: "Article 113." }
+  - { path: "law/regulation/es/", section: "Artículo 113." }
+
 # How much a source weighs in the search, by the start of its path (level/topic/language). The search is by keywords,
 # so a long technical guide that shares words with a question can outrank the article that answers it. The law weighs
 # more; the AESIA guides (16 long documents on the requirements for high-risk systems) and the compilation of
