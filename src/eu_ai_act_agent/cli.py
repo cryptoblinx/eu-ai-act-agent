@@ -117,7 +117,9 @@ def cmd_report(args) -> int:
 
     def run() -> int:
         ctx = Context.load(args.law)
-        text, _ = report_mod.draft(ctx, Claude.from_env(), _search(args.law, ctx), data, name, args.date, args.org, args.lang)
+        search = _search(args.law, ctx)
+        text, _ = report_mod.draft(ctx, Claude.from_env(), search, data, name, args.date, args.org, args.lang,
+                                   Library(paths.index_path(args.law)).pinned)
         target = args.out or paths.var_dir() / args.law / "reports" / f"{slug(name)[:60] or 'company'}-{args.date}.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
