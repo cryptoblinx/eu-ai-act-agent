@@ -34,7 +34,14 @@ def _search(law: str, ctx: Context) -> Search:
         raise ValueError("the library is empty: run `eu-ai-act-agent library refresh` first")
     per_source = int(ctx.playbook["chunks"]["per_source"])
     weights = (ctx.playbook.get("search") or {}).get("weights")
-    return lambda question, limit: library.search(question, limit, per_source, weights)
+    always = library.pinned(ctx.playbook.get("always") or [])
+
+    def search(question: str, limit: int) -> list[dict]:
+        found = library.search(question, limit, per_source, weights)
+        seen = {(c["path"], c["section"]) for c in found}
+        return found + [c for c in always if (c["path"], c["section"]) not in seen]
+
+    return search
 
 
 def _model_errors(run):
@@ -110,7 +117,9 @@ def cmd_report(args) -> int:
 
     def run() -> int:
         ctx = Context.load(args.law)
-        text, _ = report_mod.draft(ctx, Claude.from_env(), _search(args.law, ctx), data, name, args.date, args.org, args.lang)
+        search = _search(args.law, ctx)
+        text, _ = report_mod.draft(ctx, Claude.from_env(), search, data, name, args.date, args.org, args.lang,
+                                   Library(paths.index_path(args.law)).pinned)
         target = args.out or paths.var_dir() / args.law / "reports" / f"{slug(name)[:60] or 'company'}-{args.date}.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")

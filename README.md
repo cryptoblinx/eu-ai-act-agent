@@ -22,6 +22,8 @@ It runs from the command line and is meant for people who are comfortable there:
 
 ## What it is and what it is not
 
+Its scope today is the EU AI Act as it applies in Spain: the Regulation and the Commission's guidance, which are the same in every member state, plus the guides of AESIA, the Spanish supervisory agency. It knows nothing about the national rules or the authorities of other countries.
+
 It is a research aid. It reads official texts and tells you which obligation seems to apply and in what state it is. A lawyer validates the conclusions.
 
 It never says a company is "compliant". The word is on a blocklist, together with "complies", "is legal" and their Spanish equivalents. An answer that uses one is sent back to the model with the reason and rejected if the model insists.
@@ -51,7 +53,7 @@ Sign in to the Claude API with `ant auth login`, or set `ANTHROPIC_API_KEY` in y
 ```bash
 bin/eu-ai-act-agent library refresh
 bin/eu-ai-act-agent ask "Who has to tell people they are talking to a chatbot, the provider or the deployer?"
-bin/eu-ai-act-agent report "Example Dental Clinic" notes.md --date 2026-12-10
+bin/eu-ai-act-agent report "Example Dental Clinic" docs/examples/clinic-notes.md --date 2026-12-10
 bin/eu-ai-act-agent exam
 ```
 
@@ -112,22 +114,26 @@ A separate grader compares each answer with the expected one. The pass mark is 1
 
 ### Where it stands
 
-The latest full run got **17 of 20**. The pass mark is 18, so the agent does not pass its own exam yet.
+Three full runs have scored **17, 16 and 16 of 20**. The pass mark is 18, so the agent does not pass its own exam yet.
 
 | Run | Date | Result | Notes |
 |---|---|---|---|
-| First full run | 7 December 2026 | 11 of 20 | Seven of the nine misses were faults in this tool: answers cut by a low output limit, and a citation check that misread lists such as "points 3 and 4". |
-| Full run after the fixes | 7 December 2026 | 17 of 20 | Commit `701b923`. No answer was cut or rejected. |
+| First full run | 7 December 2026 | 11 of 20 | Seven of the nine misses were faults in this tool: answers cut by a low output limit, and a citation check that misread lists such as "points 3 and 4". Both were fixed. |
+| After those fixes | 7 December 2026 | 17 of 20 | No answer was cut or rejected. |
+| With the application dates always included | 14 December 2026 | 16 of 20, twice | The cases that depend on a date now cite Article 113. Other cases missed. |
 
-Both runs used `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day. Results move by a case or two between runs: two cases graded partial in an earlier partial rerun came out correct in the last run.
+Every run used `claude-opus-5-5` at effort `high`, against the same 50 sources. Results move by a case between runs, so read them as a range of 16 to 17.
 
-The three cases missed in the last run were graded partial, and the cause is the same in all three. The passage that answers them is in the library and the keyword search does not bring it up:
+The cases still missed are graded partial, and the cause is the same in all of them. The passage that answers them is in the library and the keyword search does not bring it up:
 
-- Case 6 needed Article 113 for a date and got Annex III only.
-- Case 7 asks about a tool that "transcribes" consultations; the guidelines on Article 50 speak of "transcription tools".
-- Case 19 needed the text of the new prohibition in Article 5 and got only the recitals about it. It also answered "not applicable yet" for a date that had passed, because the agent was not told what day it was. That is fixed since the run.
+- Cases 4, 6 and 7 missed in both runs of 14 December. Case 7 asks about a tool that "transcribes" consultations; the guidelines on Article 50 speak of "transcription tools".
+- Cases 2 and 11 missed in one run each.
+
+No article was pinned to win an exam case. Article 113 is always included because every obligation needs its date, whatever the question.
 
 Better retrieval is the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
+
+The report is not part of the exam. It was drafted once with the real model, on the example notes in `docs/examples`, on 14 December 2026. The first draft said that several articles were missing from the library when they were there; each step of a report now always receives the articles it reasons from, and the second draft no longer did that. One draft read by the author is not a measurement: have a lawyer read any report before it leaves your hands.
 
 Run the exam yourself before you rely on the agent, and run it again after every change to the sources, the playbook or the model.
 
@@ -193,7 +199,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before you propose a source or an exam ca
 
 ## Author
 
-👤 **cryptoblinx**
+👤 **Jose Zancudo**
 
 * GitHub: [@cryptoblinx](https://github.com/cryptoblinx)
 
@@ -207,7 +213,7 @@ Give a ⭐️ if this project helped you!
 
 ## 📝 License
 
-Copyright © 2026 [cryptoblinx](https://github.com/cryptoblinx).<br />
+Copyright © 2026 [Jose Zancudo](https://github.com/cryptoblinx).<br />
 This project is [AGPL-3.0](LICENSE) licensed. You can use, change and share it; if you run a modified version as a service for others, you must publish your changes under the same license.
 
 The official texts belong to their publishers and are not part of this repository. Their reuse terms are in [`docs/sources.md`](docs/sources.md).

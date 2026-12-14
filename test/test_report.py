@@ -100,6 +100,40 @@ def test_a_report_field_of_the_wrong_type_goes_back_to_the_model_and_never_crash
     assert "## 1. Summary" in text and len(llm.calls) == 2
 
 
+def test_each_step_always_receives_its_articles_in_the_language_of_the_report(ctx):
+    asked = []
+
+    def pinned(pins):
+        asked.append(pins)
+        return [{"path": p["path"] + "reglamento", "section": p["section"] + " (texto)", "text": "…", "meta": {"name": "Reglamento", "level": "law"}} for p in pins]
+
+    llm = FakeLlm(REPORT)
+    rp.draft(ctx, llm, SearchEveryStep(), "datos", "E", "2026-12-10", lang="es", pinned=pinned)
+
+    assert all(pin["path"] == "law/regulation/es/" for pins in asked for pin in pins)
+    titles = [pin["section"] for pins in asked for pin in pins]
+    for needed in ("Artículo 3. Definiciones / punto 1:", "Artículo 2.", "Artículo 25.", "Artículo 5.", "Artículo 6.", "Anexo III.",
+                   "Artículo 26.", "Artículo 50.", "Artículo 4."):
+        assert needed in titles
+    sent = {c["section"] for c in llm.calls[0]["user"]["chunks"]}
+    assert "Anexo III. (texto)" in sent and "Artículo 5. (texto)" in sent
+    by_step = llm.calls[0]["user"]["chunks_by_step"]
+    numbers = {c["section"]: c["i"] for c in llm.calls[0]["user"]["chunks"]}
+    assert numbers["Anexo III. (texto)"] in by_step["5. Is it high risk?"]
+
+
+def test_an_english_report_pins_the_english_articles(ctx):
+    asked = []
+    rp.draft(ctx, FakeLlm(REPORT), SearchEveryStep(), "data", "E", "2026-12-10", pinned=lambda pins: asked.append(pins) or [])
+
+    assert {pin["path"] for pins in asked for pin in pins} == {"law/regulation/en/"}
+    assert "Annex III." in [pin["section"] for pins in asked for pin in pins]
+
+
+def test_the_model_is_told_to_keep_chunk_numbers_out_of_the_text(ctx):
+    assert "Never write them in a text the reader sees" in rp.system_prompt(ctx, "en")
+
+
 def test_the_report_cites_by_number_too(ctx):
     numbered = {**REPORT, "systems": [{"system": "Bot", "role": "deployer", "obligations": [
         {"obligation": "Avisar", "article": "art. 50(1)", "state": "applies_missing", "since": "", "sources": [{"i": 0}]}]}], "sources": [{"i": 2}]}
@@ -139,3 +173,13 @@ def test_a_pipe_in_a_cell_does_not_break_the_table(ctx):
     text, _ = rp.draft(ctx, FakeLlm(piped), SearchEveryStep(), "datos", "E", "2026-12-10")
 
     assert "| Bot / chat |" in text
+
+
+@pytest.mark.parametrize("name", ["clinic-notes.md", "notas-clinica.md"])
+def test_the_example_notes_that_ship_carry_no_personal_data(name):
+    from eu_ai_act_agent.paths import ROOT
+
+    text = (ROOT / "docs" / "examples" / name).read_text(encoding="utf-8")
+
+    rv.no_personal_data(text)
+    assert len(text) < rv.MAX_COMPANY_DATA
