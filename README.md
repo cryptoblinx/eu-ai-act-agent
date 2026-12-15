@@ -57,7 +57,7 @@ bin/eu-ai-act-agent exam
 
 On Windows use `bin\eu-ai-act-agent`. After `pip install -e .` the command `eu-ai-act-agent` is also on your path.
 
-The first refresh downloads 50 documents and takes several minutes. It pauses between downloads because EUR-Lex throttles fast clients. If EUR-Lex still blocks a document, the refresh names it, loads the rest and exits with code 1. Run it again a few minutes later.
+The first refresh downloads 51 documents and takes several minutes. It pauses between downloads because EUR-Lex throttles fast clients. If EUR-Lex still blocks a document, the refresh names it, loads the rest and exits with code 1. Run it again a few minutes later.
 
 Answers come in the language of the question. Reports come in English unless you pass `--lang es`.
 
@@ -95,7 +95,7 @@ A failed check sends the answer back to the model with the reason. If the answer
 
 The repository holds a list of sources. The texts themselves are downloaded to your machine when you run `library refresh`.
 
-The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 50 documents, checked on 7 December 2026:
+The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 51 documents. Fifty were checked on 7 December 2026 and one draft was added on 15 December 2026:
 
 - The Regulation consolidated with the Omnibus, and the Omnibus itself, in English and Spanish.
 - The Commission guidelines on Article 50, on the definition of an AI system, on prohibited practices and on general-purpose AI models.
@@ -106,7 +106,9 @@ The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 5
 - The Commission decision that publishes the first harmonised standard.
 - The 16 practical guides from AESIA, in Spanish.
 
-Drafts are left out on purpose. The Commission's draft guidelines on high-risk classification are not in the list, and neither is its draft guidance on serious incidents.
+A draft can be listed only if it is marked as one. The list has one: the Commission's draft addendum to the guidelines on prohibited practices, about AI systems that generate non-consensual intimate material and child sexual abuse material. It is in public consultation until 8 January 2027. It is listed because the two prohibitions it explains have applied since 2 December 2026 and the final guidelines on Article 5 are older than them.
+
+The agent treats a draft differently from final guidance. Every chunk of it carries a warning that the text is not final, it weighs less in the search, and its line in the sources of an answer says "draft in consultation, not final". The rules tell the model to say that it is a draft whenever it uses one and never to rest a conclusion on a draft alone. When the Commission adopts the final text, the entry is replaced. The Commission's draft guidelines on high-risk classification and its draft guidance on serious incidents are not in the list.
 
 Search is keyword search over a local SQLite file, stemmed in English and Spanish. It needs no server. The playbook gives the text of the law more weight than the long technical guides, which otherwise crowd the results. [`docs/sources.md`](docs/sources.md) gives the reuse terms of each publisher.
 
@@ -151,7 +153,7 @@ The latest full run got **16 of 20**, with search by meaning on. The one before 
 | Full run after the fixes | 7 December 2026 | 17 of 20 | Commit `701b923`. Keywords only. No answer was cut or rejected. |
 | Full run with search by meaning | 11 December 2026 | 16 of 20 | Keywords and meaning (`bge-m3`). Cases 2, 6, 7 and 13 were graded partial. |
 
-All three runs used `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day. Results move by a case or two between runs: two cases graded partial in an earlier partial rerun came out correct in the last run.
+All three runs used `claude-opus-5-5` at effort `high`, against the 50 sources downloaded that day. The draft addendum was added to the library after these runs, so none of them had it. Results move by a case or two between runs: two cases graded partial in an earlier partial rerun came out correct in the last run.
 
 The three cases missed in the last run were graded partial, and the cause is the same in all three. The passage that answers them is in the library and the keyword search does not bring it up:
 

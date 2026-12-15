@@ -32,7 +32,7 @@ The tests need no network, no model and no Ollama. Keep it that way: replace dow
 A source goes into `etc/laws/<law>/sources.yaml` if it meets all of these:
 
 - An EU institution or a national supervisory authority publishes it on its own site.
-- It is a final version. Drafts and consultation documents stay out until the final text exists.
+- It is a final version. A draft in consultation is listed only when the obligation it explains already applies and no final guidance covers it. It goes in with `level: draft`, the word "Draft" in its name and a `note` that says until when the consultation runs. Say in the pull request why it cannot wait for the final text, and replace the entry when the final text is out.
 - Its publisher allows reuse. Add a line for a new publisher to `docs/sources.md` with a link to its terms.
 - The entry carries the date of the version, as `YYYY-MM-DD`.
 

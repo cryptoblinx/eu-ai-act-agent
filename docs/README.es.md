@@ -57,7 +57,7 @@ bin/eu-ai-act-agent exam
 
 En Windows usa `bin\eu-ai-act-agent`. Después de `pip install -e .` también tienes el comando `eu-ai-act-agent` en tu ruta.
 
-El primer refresco descarga 50 documentos y tarda varios minutos. Hace una pausa entre descargas porque EUR-Lex frena a los clientes que piden demasiado rápido. Si aun así EUR-Lex bloquea algún documento, el refresco lo nombra, carga el resto y termina con código 1. Vuelve a ejecutarlo unos minutos después.
+El primer refresco descarga 51 documentos y tarda varios minutos. Hace una pausa entre descargas porque EUR-Lex frena a los clientes que piden demasiado rápido. Si aun así EUR-Lex bloquea algún documento, el refresco lo nombra, carga el resto y termina con código 1. Vuelve a ejecutarlo unos minutos después.
 
 Las respuestas salen en el idioma de la pregunta. Los informes salen en inglés salvo que pidas `--lang es`.
 
@@ -95,7 +95,7 @@ Si una comprobación falla, la respuesta vuelve al modelo con el motivo. Si sigu
 
 El repositorio guarda una lista de fuentes. Los textos se descargan a tu equipo cuando ejecutas `library refresh`.
 
-La lista de [`etc/laws/ai-act/sources.yaml`](../etc/laws/ai-act/sources.yaml) tiene 50 documentos, comprobados el 7 de diciembre de 2026:
+La lista de [`etc/laws/ai-act/sources.yaml`](../etc/laws/ai-act/sources.yaml) tiene 51 documentos. Cincuenta se comprobaron el 7 de diciembre de 2026 y el 15 de diciembre de 2026 se añadió un borrador:
 
 - El Reglamento consolidado con el Omnibus, y el propio Omnibus, en inglés y en español.
 - Las directrices de la Comisión sobre el artículo 50, la definición de sistema de IA, las prácticas prohibidas y los modelos de IA de uso general.
@@ -106,7 +106,9 @@ La lista de [`etc/laws/ai-act/sources.yaml`](../etc/laws/ai-act/sources.yaml) ti
 - La decisión de la Comisión que publica la primera norma armonizada.
 - Las 16 guías prácticas de AESIA, en español.
 
-Los borradores se quedan fuera a propósito. No están en la lista el borrador de directrices de la Comisión sobre la clasificación de alto riesgo ni su borrador de guía sobre incidentes graves.
+Un borrador solo puede estar en la lista si va marcado como borrador. La lista tiene uno: el borrador de adenda de la Comisión a las directrices sobre prácticas prohibidas, sobre los sistemas de IA que generan material íntimo no consentido y material de abuso sexual infantil. Está en consulta pública hasta el 8 de enero de 2027. Está en la lista porque las dos prohibiciones que explica se aplican desde el 2 de diciembre de 2026 y las directrices definitivas sobre el artículo 5 son anteriores a ellas.
+
+El agente no trata un borrador igual que una guía definitiva. Cada trozo lleva el aviso de que el texto no es definitivo, pesa menos en la búsqueda, y su línea en las fuentes de una respuesta dice «borrador en consulta, no es definitivo». Las reglas le piden al modelo que diga que es un borrador cada vez que use uno y que nunca apoye una conclusión solo en un borrador. Cuando la Comisión adopte el texto final, la entrada se sustituye. No están en la lista el borrador de directrices de la Comisión sobre la clasificación de alto riesgo ni su borrador de guía sobre incidentes graves.
 
 La búsqueda es por palabras sobre un archivo SQLite local, con raíces en inglés y en español. No necesita un servidor. El playbook da más peso al texto de la ley que a las guías técnicas largas, que de otro modo llenan los resultados. [`docs/sources.md`](sources.md) recoge las condiciones de reutilización de cada organismo.
 
@@ -151,7 +153,7 @@ La última pasada completa sacó **16 de 20**, con la búsqueda por significado 
 | Pasada completa tras los arreglos | 7 de diciembre de 2026 | 17 de 20 | Commit `701b923`. Solo palabras. Ninguna respuesta cortada ni rechazada. |
 | Pasada completa con búsqueda por significado | 11 de diciembre de 2026 | 16 de 20 | Palabras y significado (`bge-m3`). Los casos 2, 6, 7 y 13 salieron incompletos. |
 
-Las tres pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las 50 fuentes descargadas ese día. El resultado se mueve uno o dos casos entre pasadas: dos casos que salieron incompletos en una repetición parcial anterior salieron correctos en la última.
+Las tres pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las 50 fuentes descargadas ese día. El borrador de adenda se añadió a la biblioteca después de estas pasadas, así que ninguna lo tenía. El resultado se mueve uno o dos casos entre pasadas: dos casos que salieron incompletos en una repetición parcial anterior salieron correctos en la última.
 
 Los tres casos fallados en la última pasada salieron incompletos, y la causa es la misma en los tres. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae:
 

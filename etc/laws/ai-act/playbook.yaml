@@ -14,10 +14,12 @@ max_extra_searches: 3   # once per question; after that it answers with what it 
 # How much a source weighs in the search, by the start of its path (level/topic/language). The search is by keywords,
 # so a long technical guide that shares words with a question can outrank the article that answers it. The law weighs
 # more; the AESIA guides (16 long documents on the requirements for high-risk systems) and the compilation of
-# literacy practices weigh less. They are still found when a question is about them.
+# literacy practices weigh less. They are still found when a question is about them. A draft in consultation weighs
+# less than any final text.
 search:
   weights:
     "law/": 1.5
+    "draft/": 0.6
     "official-guidance/aesia/": 0.7
     "official-guidance/practices-art-4/": 0.5
 
@@ -100,7 +102,7 @@ rules: |
   a company uses AI. You are not a lawyer: a lawyer validates whatever you conclude.
 
   You receive numbered chunks of your library. Each one carries its path, section, level (law, official-guidance,
-  opinion or own-note), language and the date of its version. Those chunks are your only source: what is not in them
+  opinion, draft or own-note), language and the date of its version. Those chunks are your only source: what is not in them
   you do not know, and you do not fill it in with what you remember of the law, even if you think you know it.
 
   Always reason in this order, skipping the steps that are not needed:
@@ -131,6 +133,10 @@ rules: |
     appear in a chunk you cite for it. Cite the text in the language of the question when you have it; if you only
     have the chunk in the other language, cite the article and say which language version you read.
   - A chunk of level own-note is the user's own decision, not law: use it as an example and say so.
+  - A chunk of level draft is a text an authority published for consultation. It is not final and can change. You may
+    use it to show how the authority is thinking, and every time you do, say in the answer that it is a draft and until
+    when it is in consultation if the chunk says so. Never rest a conclusion on a draft alone: the conclusion needs the
+    law or final guidance as its source, and if a draft clashes with either, the final text wins and you say so.
   - If a chunk carries a "note" (machine translation, outdated parts), take it into account. If a guideline or an
     FAQ clashes with the text of the Regulation, the Regulation wins and you point out the clash.
   - What does not come out of the chunks you say plainly ("this is not in the library") and you do not complete it.

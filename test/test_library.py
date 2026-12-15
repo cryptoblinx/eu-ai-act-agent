@@ -74,7 +74,7 @@ def shipped():
 def test_the_shipped_list_is_official_bilingual_and_consolidated():
     sources, watches = shipped()
 
-    assert all(s.url.startswith("https://") and s.level in ("law", "official-guidance") for s in sources)
+    assert all(s.url.startswith("https://") and s.level in ("law", "official-guidance", "draft") for s in sources)
     hosts = {s.url.split("/")[2] for s in sources}
     assert hosts <= {"eur-lex.europa.eu", "digital-strategy.ec.europa.eu", "ec.europa.eu", "ai-act-service-desk.ec.europa.eu", "aesia.digital.gob.es"}
     regulation = [s for s in sources if s.topic == "regulation"]
@@ -87,12 +87,33 @@ def test_the_shipped_list_is_official_bilingual_and_consolidated():
     assert watches and watches[0].known == "20260727"
 
 
-def test_no_own_notes_and_no_drafts_ship_with_the_repository():
+def test_no_own_notes_ship_with_the_repository_and_every_draft_is_marked_as_one():
     sources, _ = shipped()
-    listed = yaml.safe_load((law_dir() / "sources.yaml").read_text(encoding="utf-8"))["sources"]
 
     assert not any(s.type == "file" or s.level == "own-note" for s in sources)
-    assert not any("draft" in str(entry["name"]).lower() or "draft" in str(entry["url"]).lower() for entry in listed)
+    named_draft = {s.name for s in sources if "draft" in s.name.lower() or "borrador" in s.name.lower()}
+    assert named_draft == {s.name for s in sources if s.level == "draft"}       # a draft never passes as guidance
+    assert all(s.note for s in sources if s.level == "draft")                    # and says until when it is in consultation
+
+
+def test_a_draft_is_marked_in_every_chunk_and_lives_under_its_own_path():
+    draft = source(name="Draft Addendum", url=GUIDE_URL, topic="guidelines-prohibited", level="draft", lang="en", consolidated=None,
+                   note="In consultation until 8 January 2027")
+
+    meta = lb.meta_of(draft)
+
+    assert lb.path_of(draft) == "draft/guidelines-prohibited/en/draft-addendum"
+    assert meta["level"] == "draft" and meta["note"].startswith("In consultation until 8 January 2027. Draft")
+    assert "not final" in meta["note"]
+
+
+def test_a_draft_without_a_note_is_refused(tmp_path):
+    listed = tmp_path / "sources.yaml"
+    listed.write_text('sources:\n  - { name: "Draft X", url: "https://ec.europa.eu/x", type: pdf, topic: t, level: draft, lang: en, date: "2026-12-02" }\n',
+                      encoding="utf-8")
+
+    with pytest.raises(ValueError, match="a draft needs a note"):
+        lb.read_sources(listed)
 
 
 @pytest.mark.parametrize("change, error", [

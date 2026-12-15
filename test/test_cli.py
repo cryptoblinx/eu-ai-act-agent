@@ -38,7 +38,7 @@ def test_the_search_uses_the_weights_and_the_cap_of_the_playbook(home, monkeypat
 
     cli._search(paths.DEFAULT_LAW, ctx)("question", 10)
 
-    assert seen == [(10, 4, {"law/": 1.5, "official-guidance/aesia/": 0.7, "official-guidance/practices-art-4/": 0.5})]
+    assert seen == [(10, 4, {"law/": 1.5, "draft/": 0.6, "official-guidance/aesia/": 0.7, "official-guidance/practices-art-4/": 0.5})]
 
 
 def test_ask_with_an_empty_library_says_what_to_run(tmp_path, monkeypatch, capsys):

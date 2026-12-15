@@ -2,7 +2,7 @@
 # not the texts: `eu-ai-act-agent library refresh` downloads them to your machine and indexes them there.
 # To add a source: one more entry, then refresh. Reuse terms of every source: docs/sources.md.
 #
-# Fields: name · url · type: html | pdf | file · topic · level: law | official-guidance | opinion | own-note ·
+# Fields: name · url · type: html | pdf | file · topic · level: law | official-guidance | opinion | draft | own-note ·
 # lang: en | es · date: YYYY-MM-DD of the version · consolidated (only the Regulation) · note (optional: what the agent
 # must know about this source; it travels with every chunk).
 #
@@ -10,8 +10,12 @@
 #  - The Regulation goes in CONSOLIDATED with the Omnibus (EUR-Lex 02024R1689-20260727), plus the Omnibus itself,
 #    Regulation (EU) 2026/1744, to know which point changed what. The 2024 original stays out: answering with the law
 #    as it was before the Omnibus is the one thing this library must never do.
-#  - Drafts stay out. The Commission's draft guidelines on high-risk classification (19 May 2026) and its draft
-#    guidance on serious incidents (Article 73) are not final, so they are not here. Add them when the final text is out.
+#  - A draft goes in only with level: draft, the word "Draft" in its name and a note that says until when it is in
+#    consultation. The agent then says it is a draft every time it uses it and never rests a conclusion on it alone.
+#    When the final text is out, replace the entry: new url, new date, level official-guidance, no draft note.
+#    One draft is listed, the addendum on the prohibitions the Omnibus added to Article 5, because those prohibitions
+#    already apply and the final guidelines on Article 5 are older than them. The Commission's draft guidelines on
+#    high-risk classification (19 May 2026) and its draft guidance on serious incidents (Article 73) are not listed.
 #  - The Commission's questions and answers in Spanish are machine translations: they go in as support, with a note,
 #    and the English version is the one to quote.
 #  - Spain has no national AI law in force on 2026-12-07. The bill lapsed when parliament was dissolved for the
@@ -45,6 +49,9 @@ sources:
   - { name: "Commission Guidelines on prohibited AI practices, C(2025) 5052", url: "https://ec.europa.eu/newsroom/dae/redirection/document/112367", type: pdf, topic: guidelines-prohibited, level: official-guidance, lang: en, date: "2025-07-29",
       note: &pre "Older than the Omnibus: it does not cover the new prohibitions of Article 5(1), points (ba) and (bb), which apply from 2 December 2026" }
   - { name: "Directrices de la Comisión sobre prácticas de IA prohibidas, C(2025) 5052", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118659", type: pdf, topic: guidelines-prohibited, level: official-guidance, lang: es, date: "2025-07-29", note: *pre }
+  # Draft, in consultation. Replace it with the final addendum when the Commission adopts it.
+  - { name: "Draft Addendum to the Commission Guidelines on prohibited AI practices: non-consensual intimate material and child sexual abuse material", url: "https://ec.europa.eu/newsroom/dae/redirection/document/135633", type: pdf, topic: guidelines-prohibited, level: draft, lang: en, date: "2026-12-02",
+      note: "Draft of the Commission on Article 5(1), points (ba) and (bb). In public consultation from 2 December 2026 to 8 January 2027" }
   - { name: "Commission Guidelines on the obligations of general-purpose AI model providers, C(2025) 7719", url: "https://ec.europa.eu/newsroom/dae/redirection/document/118340", type: pdf, topic: guidelines-gpai, level: official-guidance, lang: en, date: "2025-11-19" }
   - { name: "Directrices de la Comisión sobre las obligaciones de los proveedores de modelos de IA de uso general, C(2025) 7719", url: "https://ec.europa.eu/newsroom/dae/redirection/document/127092", type: pdf, topic: guidelines-gpai, level: official-guidance, lang: es, date: "2025-11-19" }
   # The FAQ of the AI Act Service Desk, its seven pages, as read on the date given.

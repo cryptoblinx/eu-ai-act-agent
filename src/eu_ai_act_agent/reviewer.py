@@ -232,6 +232,8 @@ def source_line(s: dict[str, Any], lang: str) -> str:
         parts.append(t["version_of"].format(date=s["version_date"]))
     if s["level"] == "own-note":
         parts.append(t["own_note"])
+    if s["level"] == "draft":
+        parts.append(t["draft"])
     if s["url"]:
         parts.append(s["url"])
     return " · ".join(p for p in parts if p)
