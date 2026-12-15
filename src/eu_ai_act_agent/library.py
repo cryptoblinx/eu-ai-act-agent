@@ -26,7 +26,7 @@ from eu_ai_act_agent.index import LANGUAGES, Library
 
 CHUNKING_VERSION = 1                # raise it when extraction or chunking changes: every hash changes and all is reloaded
 TYPES = ("html", "pdf", "file")
-LEVELS = ("law", "official-guidance", "opinion", "own-note")
+LEVELS = ("law", "official-guidance", "opinion", "draft", "own-note")
 MIN_ARTICLES = {"regulation": 100, "omnibus": 3}   # fewer means an error page or a cut text: the source counts as failed
 ARTICLE_HEADING = re.compile(r"^## (Artículo|Article) \d", re.MULTILINE)
 DOWNLOAD_SECONDS = 120
@@ -36,6 +36,8 @@ PAUSE_BETWEEN_DOWNLOADS = 3         # seconds between sources, so the WAF stays 
 USER_AGENT = "eu-ai-act-agent/0.1 (open-source library refresh)"
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 OWN_NOTE_WARNING = "The user's own note: it is not law and not official guidance"
+DRAFT_WARNING = ("Draft published for consultation: it is not final and its text can change. Say that it is a draft every time "
+                 "you use it; if it clashes with the law or with final guidance, the final text wins")
 
 Open = Callable[..., Any]
 Sleep = Callable[[float], Any]
@@ -81,6 +83,8 @@ def read_sources(yaml_path: Path) -> tuple[list[Source], list[Watch]]:
             raise ValueError(f"source {s['name']}: the date goes as YYYY-MM-DD, got {s['date']!r}")
         if (s["level"] == "own-note") != (s["type"] == "file"):
             raise ValueError(f"source {s['name']}: an own note comes from a local file, and local files are only own notes")
+        if s["level"] == "draft" and not s.get("note"):
+            raise ValueError(f"source {s['name']}: a draft needs a note that says who consults on it and until when")
         if s["type"] != "file" and not str(s["url"]).startswith("https://"):
             raise ValueError(f"source {s['name']}: the url must start with https://")
         consolidated = s.get("consolidated")
@@ -178,7 +182,7 @@ def meta_of(s: Source) -> dict[str, Any]:
     meta: dict[str, Any] = {"name": s.name, "url": s.url, "topic": s.topic, "level": s.level, "lang": s.lang, "version_date": s.date}
     if s.consolidated is not None:
         meta["consolidated"] = s.consolidated
-    notes = ([s.note] if s.note else []) + ([OWN_NOTE_WARNING] if s.level == "own-note" else [])
+    notes = ([s.note] if s.note else []) + ([OWN_NOTE_WARNING] if s.level == "own-note" else []) + ([DRAFT_WARNING] if s.level == "draft" else [])
     if notes:
         meta["note"] = ". ".join(notes)
     return meta

@@ -26,5 +26,10 @@ def index_path(law: str = DEFAULT_LAW) -> Path:
     return var_dir() / law / "library.db"
 
 
+def vectors_path(law: str = DEFAULT_LAW) -> Path:
+    """The vectors of the search by meaning, next to the index. The file exists only if Ollama made them."""
+    return var_dir() / law / "vectors.db"
+
+
 def cache_dir(law: str = DEFAULT_LAW) -> Path:
     return var_dir() / law / "cache"

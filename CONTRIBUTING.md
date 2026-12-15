@@ -4,13 +4,16 @@ Thanks for looking. This project answers questions about a law, so a wrong sourc
 
 ## Where help is most useful
 
-Retrieval. The search is keyword search with stemming, and it misses a passage when the question and the text use different words for the same thing. The exam shows it: full runs score 16 to 17 of 20, and the cases they miss are graded partial because the passage that answers them is in the library and was not retrieved. Ideas that fit the project:
+Retrieval. The search is keyword search with stemming, plus an optional search by meaning through a local embedding model in Ollama. It still misses a passage when the question and the text use different words for the same thing. The exam shows it: full runs score 16 to 17 of 20, and the cases they miss are graded partial because the passage that answers them is in the library and was not retrieved. `library check` finds every needed passage for 14 of 18 exam cases with both searches on, and for 12 with keywords alone. Ideas that fit the project:
 
-- Optional embeddings next to the keyword search, behind a setting, so the agent still runs with no extra service.
+- A full exam run with search by meaning and the application dates together. Nobody has run one yet.
 - Better ranking or query expansion that does not depend on the wording of the exam questions.
-- A way to measure retrieval without calling a model, shipped with the tests.
+- Another way to merge the two rankings, measured on more than the exam.
+- Support for another local embedding server. Search by meaning has to stay optional: the agent runs with no extra service and no extra Python package.
 
-A change to retrieval should come with a full exam run before and after, and the two scores in the pull request.
+Try a change to retrieval with `eu-ai-act-agent library check --detail` first. It calls no model and costs nothing. What each case needs is in `etc/laws/<law>/retrieval.yaml`. Write a need from the official text, never from what a search happens to return, and do not tune the search to the exam questions.
+
+A change to retrieval should then come with a full exam run before and after, and the two scores in the pull request. Say which search each run used; the exam saves it in its result file. Scores move by a case or two between runs, so two runs on each side are better than one.
 
 Other useful work: exam cases with an officially written answer, sources from national authorities other than Spain's, and more languages.
 
@@ -22,14 +25,14 @@ python -m venv .venv
 .venv/bin/python -m pytest
 ```
 
-The tests need no network and no model. Keep it that way: replace downloads and model calls with fakes, as `test/conftest.py` does.
+The tests need no network, no model and no Ollama. Keep it that way: replace downloads, model calls and embedding calls with fakes, as `test/conftest.py` and `test/test_vectors.py` do.
 
 ## Proposing a source
 
 A source goes into `etc/laws/<law>/sources.yaml` if it meets all of these:
 
 - An EU institution or a national supervisory authority publishes it on its own site.
-- It is a final version. Drafts and consultation documents stay out until the final text exists.
+- It is a final version. A draft in consultation is listed only when the obligation it explains already applies and no final guidance covers it. It goes in with `level: draft`, the word "Draft" in its name and a `note` that says until when the consultation runs. Say in the pull request why it cannot wait for the final text, and replace the entry when the final text is out.
 - Its publisher allows reuse. Add a line for a new publisher to `docs/sources.md` with a link to its terms.
 - The entry carries the date of the version, as `YYYY-MM-DD`.
 

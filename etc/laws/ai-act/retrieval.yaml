@@ -1,0 +1,112 @@
+# etc/laws/ai-act/retrieval.yaml · what the first search has to bring back for each case of the exam.
+#
+# `eu-ai-act-agent library check` runs the question of each case through the search, with no model, and looks at the
+# first `limit` results. A case is found when every need below is met by at least one of them. A need is met by a chunk
+# that matches one of its alternatives: `path`, `section` and `text` are regular expressions, case-insensitive, and all
+# the ones an alternative gives have to match the same chunk.
+#
+# The needs are written from the expected answers in exam.yaml: the passages a correct answer has to cite. They are
+# stricter than the exam, where the agent can ask for up to three more searches, so a case can fail here and be
+# answered correctly there. The two trap cases (14 and 20) have no needs: their right answer is "not in the library".
+#
+# Write a need from the official text, never from what a search happens to return. If a refresh changes a section
+# title, the check says "not in the library" for that need: fix the pattern here.
+limit: 10
+
+cases:
+  1:
+    - what: Article 4 of the Regulation
+      any: [{path: '^law/regulation/', section: '^(Article|Artículo) 4\.'}]
+    - what: the Commission's answer on what the Omnibus changed in Article 4
+      any: [{path: 'questions-art-4', section: 'cambios|modificaciones|amendments|changes'}]
+  2:
+    - what: no AI officer or governance structure is required
+      any: [{path: 'questions-art-4', section: 'AI officer|responsable de IA|delegado de IA'}]
+    - what: how to document the actions taken
+      any: [{path: 'questions-art-4', section: '\bdocument'}]
+    - what: no obligation to measure the knowledge of employees
+      any: [{path: 'questions-art-4', section: 'measure|medir'}]
+  3:
+    - what: Article 50 of the Regulation
+      any: [{path: '^law/regulation/', section: '^(Article|Artículo) 50\.'}]
+    - what: guidance on who Article 50(1) is addressed to
+      any:
+        - {path: 'guidelines-art-50'}
+        - {path: 'questions-art-50', section: 'provider|proveedor'}
+  4:
+    - what: Article 50 of the Regulation
+      any: [{path: '^law/regulation/', section: '^(Article|Artículo) 50\.'}]
+    - what: who the provider is
+      any:
+        - {path: '^law/regulation/', section: '^(Article|Artículo) (3|25)\.'}
+        - {path: 'questions-art-50', section: 'provider|proveedor'}
+        - {path: 'guidelines-art-50', section: '^2\.3 '}
+  5:
+    - what: the Commission's answer on employees who use ChatGPT
+      any: [{path: 'questions-art-4', section: 'ChatGPT'}]
+    - what: guidance on AI-generated or manipulated text
+      any:
+        - {path: 'guidelines-art-50', section: '^6\.2\.1'}
+        - {section: 'texto generado o manipulado|AI-generated or manipulated text'}
+  6:
+    - what: the Service Desk answer on use cases and areas of Annex III
+      any: [{path: 'questions-service-desk', section: 'difference between the list of use cases'}]
+    - what: Annex III, administration of justice
+      any: [{path: '^law/regulation/', section: '^(Annex|Anexo) III', text: 'judicial'}]
+    - what: Article 113, the dates of application
+      any: [{path: '^law/', section: '(Article|Artículo) 113\b|(Article|artículo) 113,'}]
+  7:
+    - what: transcription tools do not interact directly with persons (guidelines, section 3.1.1)
+      any: [{path: 'guidelines-art-50', section: '^3\.1\.1', text: 'transcri'}]
+    - what: transcriptions are exempt from marking (guidelines, section 4.3)
+      any: [{path: 'guidelines-art-50', section: '^4\.3', text: 'transcri'}]
+  8:
+    - what: the dates of application
+      any:
+        - {path: '^law/', section: '(Article|Artículo) 113\b|(Article|artículo) 113,'}
+        - {path: 'aesia', section: 'Fechas de activación'}
+  9:
+    - what: Article 2 of the Regulation
+      any: [{path: '^law/regulation/', section: '^(Article|Artículo) 2\.'}]
+  10:
+    - what: Article 25 of the Regulation
+      any: [{path: '^law/regulation/', section: '^(Article|Artículo) 25\.'}]
+  11:
+    - what: basic data processing is outside the definition (guidelines on the definition)
+      any: [{path: 'guidelines-definition', text: 'spreadsheet|hojas? de cálculo'}]
+    - what: classic autoresponders are not AI systems (guidelines on Article 50, section 3.1.1)
+      any: [{path: 'guidelines-art-50', section: '^3\.1\.1', text: 'respond'}]
+  12:
+    - what: Article 5 or the guidelines on prohibited practices, section 7.2
+      any:
+        - {path: '^law/regulation/', section: '^(Article|Artículo) 5\.'}
+        - {path: 'guidelines-prohibited', section: '^7\.2\.[12]'}
+  13:
+    - what: the obligations of providers of general-purpose AI models
+      any:
+        - {path: '^law/regulation/', section: '^(Article|Artículo) 53\.'}
+        - {section: 'obligations.*general-purpose AI models face|legal obligations do providers'}
+  15:
+    - what: Article 26 of the Regulation
+      any: [{path: '^law/regulation/', section: '^(Article|Artículo) 26\.'}]
+  16:
+    - what: when Article 50 starts to apply to systems already on the market
+      any:
+        - {path: 'guidelines-art-50', section: '^8\.4 '}
+        - {path: 'questions-art-50', section: 'grace|plazo'}
+        - {path: '^law/', section: '(Article|Artículo) 111\b|(Article|artículo) 111,'}
+  17:
+    - what: when Article 50 starts to apply
+      any:
+        - {path: 'guidelines-art-50', section: '^8\.4 '}
+        - {path: 'questions-art-50', section: 'grace period|start to apply|plazo'}
+  18:
+    - what: text reviewed by a person, with editorial responsibility
+      any:
+        - {path: 'guidelines-art-50', section: '^6\.2\.[12]'}
+        - {section: 'human review or editorial'}
+  19:
+    - what: the operative text of Article 5(1), point (ba) / letra b bis)
+      any: [{path: '^law/', section: '(Article|Artículo) 5\b', text: 'b bis\)|\(ba\)'}]
+    - what: Article 113, the dates of application
+      any: [{path: '^law/', section: '(Article|Artículo) 113\b|(Article|artículo) 113,'}]

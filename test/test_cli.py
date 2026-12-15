@@ -38,7 +38,7 @@ def test_the_search_uses_the_weights_and_the_cap_of_the_playbook(home, monkeypat
 
     cli._search(paths.DEFAULT_LAW, ctx)("question", 10)
 
-    assert seen == [(10, 4, {"law/": 1.5, "official-guidance/aesia/": 0.7, "official-guidance/practices-art-4/": 0.5})]
+    assert seen == [(10, 4, {"law/": 1.5, "draft/": 0.6, "official-guidance/aesia/": 0.7, "official-guidance/practices-art-4/": 0.5})]
 
 
 def test_every_search_also_brings_the_passages_the_playbook_pins_each_once(home, monkeypatch):
@@ -147,3 +147,103 @@ def test_status_of_an_empty_library_does_not_create_the_index(tmp_path, monkeypa
 
     assert cli.main(["library", "status"]) == 0
     assert "the library is empty" in capsys.readouterr().out and list(tmp_path.iterdir()) == []
+
+
+# Search by meaning from the command line, with Ollama replaced by a fake.
+
+class FakeOllama:
+    def __init__(self, reason=None):
+        self.reason, self.calls = reason, []
+
+    def problem(self):
+        return self.reason
+
+    def __call__(self, texts):
+        self.calls.append(list(texts))
+        return [[1.0, 0.0] if "50" in text else [0.0, 1.0] for text in texts]
+
+
+def use_ollama(monkeypatch, fake, mode="auto"):
+    monkeypatch.setenv("EU_AI_ACT_AGENT_EMBEDDINGS", mode)
+    monkeypatch.setattr(cli.vectors, "ollama", lambda settings: fake)
+    monkeypatch.setattr(cli.vectors.choose, "__defaults__", (lambda settings: fake,))
+    monkeypatch.setattr(cli.vectors.refresh, "__defaults__", (lambda settings: fake,))
+
+
+def embed_home(fake):
+    return cli.vectors.Vectors(paths.vectors_path()).sync(Library(paths.index_path()), fake, "bge-m3")
+
+
+def test_ask_says_on_standard_error_that_it_searched_by_keywords_only(home, monkeypatch, capsys):
+    use_llm(monkeypatch, FakeLlm(GOOD))
+
+    cli.main(["ask", "¿De quién es el deber del artículo 50?"])
+
+    assert "search: keywords only (search by meaning is off)" in capsys.readouterr().err
+
+
+def test_ask_uses_meaning_when_ollama_is_ready_and_the_library_has_vectors(home, monkeypatch, capsys):
+    fake = FakeOllama()
+    embed_home(fake)
+    use_ollama(monkeypatch, fake)
+    use_llm(monkeypatch, FakeLlm(GOOD))
+    seen = []
+    real = Library.search
+    monkeypatch.setattr(Library, "search", lambda self, *a, **k: seen.append(k) or real(self, *a, **k))
+
+    code = cli.main(["ask", "¿De quién es el deber del artículo 50?"])
+
+    assert code == 0 and "search: keywords and meaning (bge-m3)" in capsys.readouterr().err
+    assert callable(seen[0]["by_meaning"])
+
+
+def test_ask_falls_back_to_keywords_when_ollama_is_down(home, monkeypatch, capsys):
+    embed_home(FakeOllama())
+    use_ollama(monkeypatch, FakeOllama("Ollama does not answer at http://127.0.0.1:11434"))
+    use_llm(monkeypatch, FakeLlm(GOOD))
+
+    code = cli.main(["ask", "¿De quién es el deber del artículo 50?"])
+
+    assert code == 0 and "search: keywords only (Ollama does not answer" in capsys.readouterr().err
+
+
+def test_with_embeddings_on_a_missing_ollama_stops_the_command(home, monkeypatch, capsys):
+    embed_home(FakeOllama())
+    use_ollama(monkeypatch, FakeOllama("Ollama does not answer at http://127.0.0.1:11434"), mode="on")
+    llm = FakeLlm(GOOD)
+    use_llm(monkeypatch, llm)
+
+    code = cli.main(["ask", "¿De quién es el deber del artículo 50?"])
+
+    assert code == cli.EXIT_INPUT and llm.calls == [] and "EU_AI_ACT_AGENT_EMBEDDINGS is on" in capsys.readouterr().err
+
+
+def test_check_compares_the_two_searches_without_a_model(home, monkeypatch, capsys):
+    fake = FakeOllama()
+    embed_home(fake)
+    use_ollama(monkeypatch, fake)
+    monkeypatch.setattr(model.Claude, "from_env", classmethod(lambda cls, *a: pytest.fail("the check called the model")))
+
+    code = cli.main(["library", "check"])
+
+    out = capsys.readouterr().out
+    assert code == 0 and "search: keywords and meaning (bge-m3)" in out
+    assert "keywords: " in out and "keywords and meaning: " in out and "of 18 cases" in out
+
+
+def test_check_with_keywords_only_shows_one_column(home, capsys):
+    assert cli.main(["library", "check", "--detail"]) == 0
+
+    out = capsys.readouterr().out
+    assert "keywords and meaning" not in out and "keywords: missing" in out
+
+
+def test_the_exam_saves_which_search_it_used(home, monkeypatch, capsys):
+    import json
+
+    use_llm(monkeypatch, FakeLlm(*([GOOD, {"verdict": "correct", "cause": "none", "note": ""}] * 1)))
+
+    cli.main(["exam", "--case", "3", "--workers", "1"])
+
+    saved = sorted((home / "ai-act" / "exam").glob("*.json"))[-1]
+    assert json.loads(saved.read_text(encoding="utf-8"))["search"] == "keywords only (search by meaning is off)"

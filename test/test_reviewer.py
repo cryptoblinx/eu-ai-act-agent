@@ -290,6 +290,22 @@ def test_an_own_note_is_marked_as_not_law(ctx):
     assert "nota propia, no es ley" in answer.text
 
 
+def test_a_draft_is_marked_as_a_draft_in_the_sources_of_an_answer(ctx):
+    draft = [{"path": "draft/guidelines-prohibited/en/draft-addendum", "section": "2.1 Scope", "text": "…",
+              "meta": {"name": "Draft Addendum", "level": "draft", "version_date": "2026-12-02", "url": "https://ec.europa.eu/x"}}]
+
+    answer = rv.ask(ctx, FakeLlm({**GOOD, "sources": [cite(draft[0])]}), FakeSearch(first=draft), "p")
+
+    assert "borrador en consulta, no es definitivo" in answer.text
+
+
+def test_the_rules_tell_the_model_what_a_draft_is(ctx):
+    rules = ctx.playbook["rules"]
+
+    assert "level draft" in rules and "final text wins" in rules
+    assert ctx.playbook["search"]["weights"]["draft/"] < 1
+
+
 def test_a_long_question_is_cut_for_the_search_but_not_for_the_model(ctx):
     llm, search = FakeLlm(GOOD), FakeSearch()
 

@@ -52,6 +52,12 @@ class FakeSearch:
         return list(self.first if len(self.calls) == 1 else self.extra)
 
 
+@pytest.fixture(autouse=True)
+def no_ollama(monkeypatch):
+    """Search by meaning is off unless a test turns it on with a fake: no test asks a real Ollama for anything."""
+    monkeypatch.setenv("EU_AI_ACT_AGENT_EMBEDDINGS", "off")
+
+
 @pytest.fixture(scope="session")
 def ctx():
     risks = {"acme": [{"topic": "Scope of AI labelling", "date": "2026-10-10", "decision": "Accepted by the board.", "source": "minutes"},

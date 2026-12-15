@@ -2,6 +2,7 @@
 
   eu-ai-act-agent library refresh [--dry-run] [--notes FOLDER]   download the official sources and index them
   eu-ai-act-agent library status                                  what is loaded
+  eu-ai-act-agent library check [--detail]                        does the search find what each exam case needs? no model
   eu-ai-act-agent ask "question" [--org KEY]                      an answer with citations
   eu-ai-act-agent report NAME notes.md [--date] [--lang] [--org]  the draft of a company's review report
   eu-ai-act-agent exam [--case N ...]                             run the exam and grade it
@@ -16,10 +17,11 @@ import yaml
 from datetime import date
 from pathlib import Path
 
-from eu_ai_act_agent import __version__, exam as exam_mod, labels, library as library_mod, paths, report as report_mod
+from eu_ai_act_agent import (__version__, exam as exam_mod, labels, library as library_mod, paths, report as report_mod,
+                             retrieval, vectors)
 from eu_ai_act_agent.index import Library
 from eu_ai_act_agent.model import Claude, InvalidOutput, ModelRefused
-from eu_ai_act_agent.reviewer import Answer, Context, Search, ask
+from eu_ai_act_agent.reviewer import MAX_SEARCH, Answer, Context, Search, ask
 from eu_ai_act_agent.text import slug
 
 EXIT_USAGE, EXIT_INPUT, EXIT_MODEL = 2, 3, 4
@@ -28,20 +30,36 @@ LAW_NAME = re.compile(r"[a-z0-9-]{1,40}")
 ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def _search(law: str, ctx: Context) -> Search:
+def _searches(law: str, ctx: Context) -> tuple[Search, Search | None, str]:
+    """(the keyword search, the search with meaning added or None, the line that says which one is in use and why)."""
     library = Library(paths.index_path(law))
     if not library.loaded():
         raise ValueError("the library is empty: run `eu-ai-act-agent library refresh` first")
     per_source = int(ctx.playbook["chunks"]["per_source"])
     weights = (ctx.playbook.get("search") or {}).get("weights")
     always = library.pinned(ctx.playbook.get("always") or [])
+    by_meaning, line = vectors.choose(vectors.Settings.from_env(), library, vectors.Vectors(paths.vectors_path(law)))
 
-    def search(question: str, limit: int) -> list[dict]:
-        found = library.search(question, limit, per_source, weights)
-        seen = {(c["path"], c["section"]) for c in found}
-        return found + [c for c in always if (c["path"], c["section"]) not in seen]
+    def with_always(find: Search) -> Search:
+        """The chunks the playbook pins (the application dates) follow whatever the search found, each one once."""
+        def search(question: str, limit: int) -> list[dict]:
+            found = find(question, limit)
+            seen = {(c["path"], c["section"]) for c in found}
+            return found + [c for c in always if (c["path"], c["section"]) not in seen]
+        return search
 
-    return search
+    keywords = with_always(lambda question, limit: library.search(question, limit, per_source, weights))
+    if by_meaning is None:
+        return keywords, None, line
+    return keywords, with_always(lambda question, limit: library.search(question, limit, per_source, weights, by_meaning=by_meaning)), line
+
+
+def _search(law: str, ctx: Context) -> Search:
+    """The search a command uses. It says on standard error which one it is: the same question can bring different
+    chunks with and without meaning, and whoever compares two runs has to see that."""
+    keywords, both, line = _searches(law, ctx)
+    print(line, file=sys.stderr)
+    return both or keywords
 
 
 def _model_errors(run):
@@ -76,7 +94,25 @@ def _model_errors(run):
 def cmd_refresh(args) -> int:
     sources, watches = library_mod.read_sources(paths.law_dir(args.law) / "sources.yaml")
     library = Library(paths.index_path(args.law))
-    return library_mod.refresh(sources, watches, paths.cache_dir(args.law), library, notes_dir=args.notes, dry_run=args.dry_run)
+    code = library_mod.refresh(sources, watches, paths.cache_dir(args.law), library, notes_dir=args.notes, dry_run=args.dry_run)
+    if args.dry_run or code == 2 or not library.path.exists():   # nothing was written to the index: the vectors stay as they are
+        return code
+    made, line = vectors.refresh(vectors.Settings.from_env(), library, vectors.Vectors(paths.vectors_path(args.law)))
+    print(line)
+    return code if made else 1
+
+
+def cmd_check(args) -> int:
+    ctx = Context.load(args.law)
+    keywords, both, line = _searches(args.law, ctx)
+    needs = retrieval.read_needs(paths.law_dir(args.law) / "retrieval.yaml")
+    library = Library(paths.index_path(args.law))
+    everything = [{"path": path, **chunk} for path in library.loaded() for chunk in library.chunks(path)]
+    searches = {"keywords": keywords, **({"keywords and meaning": both} if both else {})}
+    rows = retrieval.check(exam_mod.read_exam(paths.law_dir(args.law) / "exam.yaml"), needs, searches, everything, MAX_SEARCH)
+    print(line)
+    print(retrieval.table(rows, needs["limit"], args.detail))
+    return 0
 
 
 def cmd_status(args) -> int:
@@ -132,7 +168,9 @@ def cmd_report(args) -> int:
 def cmd_exam(args) -> int:
     def run() -> int:
         ctx = Context.load(args.law)
-        search, llm = _search(args.law, ctx), Claude.from_env()
+        keywords, both, line = _searches(args.law, ctx)
+        print(line, file=sys.stderr)
+        search, llm = both or keywords, Claude.from_env()
         grader = Claude.from_env("EU_AI_ACT_AGENT_GRADER_MODEL")
         exam = exam_mod.read_exam(paths.law_dir(args.law) / "exam.yaml")
 
@@ -140,6 +178,7 @@ def cmd_exam(args) -> int:
             return ask(ctx, llm, search, question)
 
         outcome = exam_mod.run(exam, answer, grader, set(args.case) if args.case else None, args.workers)
+        outcome["search"] = line.removeprefix("search: ")   # saved with the score: two runs are only comparable with the same search
         print(exam_mod.table(outcome))
         print(f"Saved to {exam_mod.save(outcome, paths.var_dir() / args.law / 'exam')}")
         return 0 if outcome["passed"] or not outcome["complete"] else 1
@@ -177,6 +216,9 @@ def parser() -> argparse.ArgumentParser:
     refresh.add_argument("--notes", type=Path, help="folder with your own notes, for sources of type file")
     refresh.set_defaults(fn=cmd_refresh)
     lib.add_parser("status", help="what is loaded").set_defaults(fn=cmd_status)
+    check = lib.add_parser("check", help="does the first search find what each exam case needs? calls no model")
+    check.add_argument("--detail", action="store_true", help="name the passages each search missed")
+    check.set_defaults(fn=cmd_check)
 
     a = sub.add_parser("ask", help="an answer with citations")
     a.add_argument("question", help="the question, or - to read it from standard input")

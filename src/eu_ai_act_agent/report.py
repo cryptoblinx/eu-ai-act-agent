@@ -138,7 +138,7 @@ def markdown(v: dict[str, Any], name: str, data_date: str, today: str, ctx: Cont
     lines += [f"- {d}" for d in v["facts"]] or [t["no_facts"]]
     versions = sorted({(f["name"] or f["path"], f["version_date"], f["level"]) for f in v["sources"]})
     lines += ["", t["h_versions"], ""]
-    lines += [t["version_line"].format(name=n, date=d or t["no_date"]) + (t["own_note_suffix"] if level == "own-note" else "")
+    lines += [t["version_line"].format(name=n, date=d or t["no_date"]) + (t["own_note_suffix"] if level == "own-note" else t["draft_suffix"] if level == "draft" else "")
               for n, d, level in versions]
     lines += ["", t["cited"]] + [f"- {source_line(f, lang)}" for f in v["sources"]]
     lines += ["", t["h_notice"], ""]

@@ -35,7 +35,7 @@ This project is independent. It is not affiliated with, sponsored by or endorsed
 - `ask` answers a question with citations. Each conclusion carries a state: applies and is covered, applies and is missing, unsure (for the lawyer), does not apply, or accepted risk.
 - `report` drafts a review report for one company from a notes file you write: a summary, a table per AI system, a plan by priority, the data it relied on, the versions it read and the notice. A person reviews the draft before it goes anywhere.
 - `exam` runs 20 cases with known answers and grades the agent, so you can measure it before you trust it.
-- `library` downloads the official sources, indexes them locally and warns you when EUR-Lex publishes a newer consolidated version of the Regulation.
+- `library` downloads the official sources, indexes them locally and warns you when EUR-Lex publishes a newer consolidated version of the Regulation. `library check` measures the search without calling a model.
 
 ## Quick start
 
@@ -59,9 +59,17 @@ bin/eu-ai-act-agent exam
 
 On Windows use `bin\eu-ai-act-agent`. After `pip install -e .` the command `eu-ai-act-agent` is also on your path.
 
-The first refresh downloads 50 documents and takes several minutes. It pauses between downloads because EUR-Lex throttles fast clients. If EUR-Lex still blocks a document, the refresh names it, loads the rest and exits with code 1. Run it again a few minutes later.
+The first refresh downloads 51 documents and takes several minutes. It pauses between downloads because EUR-Lex throttles fast clients. If EUR-Lex still blocks a document, the refresh names it, loads the rest and exits with code 1. Run it again a few minutes later.
 
 Answers come in the language of the question. Reports come in English unless you pass `--lang es`.
+
+Search by meaning is optional. If you have [Ollama](https://ollama.com) running, pull the embedding model before the first refresh and the agent will use it:
+
+```bash
+ollama pull bge-m3
+```
+
+Without Ollama the agent searches by keywords and works the same as before. [Search by meaning](#search-by-meaning) has the details.
 
 ## How it reasons
 
@@ -89,7 +97,7 @@ A failed check sends the answer back to the model with the reason. If the answer
 
 The repository holds a list of sources. The texts themselves are downloaded to your machine when you run `library refresh`.
 
-The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 50 documents, checked on 7 December 2026:
+The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 51 documents. Fifty were checked on 7 December 2026 and one draft was added on 15 December 2026:
 
 - The Regulation consolidated with the Omnibus, and the Omnibus itself, in English and Spanish.
 - The Commission guidelines on Article 50, on the definition of an AI system, on prohibited practices and on general-purpose AI models.
@@ -100,11 +108,36 @@ The list in [`etc/laws/ai-act/sources.yaml`](etc/laws/ai-act/sources.yaml) has 5
 - The Commission decision that publishes the first harmonised standard.
 - The 16 practical guides from AESIA, in Spanish.
 
-Drafts are left out on purpose. The Commission's draft guidelines on high-risk classification are not in the list, and neither is its draft guidance on serious incidents.
+A draft can be listed only if it is marked as one. The list has one: the Commission's draft addendum to the guidelines on prohibited practices, about AI systems that generate non-consensual intimate material and child sexual abuse material. It is in public consultation until 8 January 2027. It is listed because the two prohibitions it explains have applied since 2 December 2026 and the final guidelines on Article 5 are older than them.
 
-Search is keyword search over a local SQLite file, stemmed in English and Spanish. There are no embeddings and no server. The playbook gives the text of the law more weight than the long technical guides, which otherwise crowd the results. [`docs/sources.md`](docs/sources.md) gives the reuse terms of each publisher.
+The agent treats a draft differently from final guidance. Every chunk of it carries a warning that the text is not final, it weighs less in the search, and its line in the sources of an answer says "draft in consultation, not final". The rules tell the model to say that it is a draft whenever it uses one and never to rest a conclusion on a draft alone. When the Commission adopts the final text, the entry is replaced. The Commission's draft guidelines on high-risk classification and its draft guidance on serious incidents are not in the list.
+
+Search is keyword search over a local SQLite file, stemmed in English and Spanish. It needs no server. The playbook gives the text of the law more weight than the long technical guides, which otherwise crowd the results. [`docs/sources.md`](docs/sources.md) gives the reuse terms of each publisher.
 
 To add a source, add one entry to `sources.yaml` and refresh. You can also load your own written decisions with `--notes`; the agent uses them as examples and always marks them as not law.
+
+## Search by meaning
+
+Keyword search finds a passage only if it shares words with the question. A question that says "transcribe" does not find a guideline that says "transcription tools", and a question in Spanish does not find a passage that exists only in English.
+
+Search by meaning covers part of that gap. An embedding model turns every chunk of the library into a vector, and each question into another. Chunks whose vectors lie close to the question's come back even when they share no word with it. The agent then merges that ranking with the keyword ranking by reciprocal rank fusion. The weight of each source and the cap of four chunks per source apply to the merged list as they do to keywords alone.
+
+The model runs in Ollama on your machine. The call is plain HTTP to `127.0.0.1`, so the agent needs no extra Python package and no key.
+
+How it behaves:
+
+- `library refresh` makes the vectors after it updates the index. The first time it embeds every chunk, which took about five minutes for 3,583 chunks on a laptop with a GPU. After that it embeds only the sources that changed. They are stored in `var/<law>/vectors.db`, next to the index.
+- A search uses meaning only when Ollama answers and every source in the library has vectors from the model you configured. Otherwise it uses keywords.
+- Every command that searches prints one line on standard error that says which search it used and why, for example `search: keywords and meaning (bge-m3)` or `search: keywords only (Ollama does not answer at http://127.0.0.1:11434)`. The exam saves the same line with its score. Two runs are comparable only if that line matches.
+- Set `EU_AI_ACT_AGENT_EMBEDDINGS=off` to never use it, or `on` to make a command stop when it cannot.
+
+The default model is `bge-m3` because it is multilingual. An English-only model, `nomic-embed-text`, was measured on the same questions and found nothing the keywords had not found. If you already had a library before you installed Ollama, run `library refresh` once to make the vectors.
+
+`library check` runs the question of every exam case through the search and reports whether the passages a correct answer has to cite are in the first ten results. It calls no model and costs nothing. [`etc/laws/ai-act/retrieval.yaml`](etc/laws/ai-act/retrieval.yaml) lists what each case needs.
+
+```bash
+bin/eu-ai-act-agent library check --detail
+```
 
 ## The exam
 
@@ -114,24 +147,38 @@ A separate grader compares each answer with the expected one. The pass mark is 1
 
 ### Where it stands
 
-Three full runs have scored **17, 16 and 16 of 20**. The pass mark is 18, so the agent does not pass its own exam yet.
+Since the first fixes, four full runs have scored **17, 16, 16 and 16 of 20**. The pass mark is 18, so the agent does not pass its own exam yet.
 
 | Run | Date | Result | Notes |
 |---|---|---|---|
 | First full run | 7 December 2026 | 11 of 20 | Seven of the nine misses were faults in this tool: answers cut by a low output limit, and a citation check that misread lists such as "points 3 and 4". Both were fixed. |
 | After those fixes | 7 December 2026 | 17 of 20 | No answer was cut or rejected. |
-| With the application dates always included | 14 December 2026 | 16 of 20, twice | The cases that depend on a date now cite Article 113. Other cases missed. |
+| With search by meaning | 11 December 2026 | 16 of 20 | Keywords and meaning (`bge-m3`), before the application dates were always included. Cases 2, 6, 7 and 13 were graded partial. |
+| With the application dates always included | 14 December 2026 | 16 of 20, twice | Keywords only. The cases that depend on a date now cite Article 113. Other cases missed. |
 
-Every run used `claude-opus-5-5` at effort `high`, against the same 50 sources. Results move by a case between runs, so read them as a range of 16 to 17.
+Every run used `claude-opus-5-5` at effort `high`, against the same 50 sources. None had the draft addendum, which was added on 15 December. Results move by a case between runs, so read them as a range of 16 to 17.
 
 The cases still missed are graded partial, and the cause is the same in all of them. The passage that answers them is in the library and the keyword search does not bring it up:
 
-- Cases 4, 6 and 7 missed in both runs of 14 December. Case 7 asks about a tool that "transcribes" consultations; the guidelines on Article 50 speak of "transcription tools".
-- Cases 2 and 11 missed in one run each.
+- Cases 4, 6 and 7 missed in both runs of 14 December, and cases 6 and 7 in the run of 11 December as well. Case 7 asks about a tool that "transcribes" consultations; the guidelines on Article 50 speak of "transcription tools".
+- Cases 2, 11 and 13 missed in one or two runs each.
 
 No article was pinned to win an exam case. Article 113 is always included because every obligation needs its date, whatever the question.
 
-Better retrieval is the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
+Search by meaning and the always-included dates have not been run through the exam together. `library check`, which looks only at the first search of each case and is stricter than the exam, gives these figures for the code as it is now, measured on 15 December 2026:
+
+| Search | Cases with every passage in the first ten results | Passages found |
+|---|---|---|
+| Keywords only | 12 of 18 | 21 of 29 |
+| Keywords and meaning (`bge-m3`) | 14 of 18 | 24 of 29 |
+
+The one exam run with search by meaning scored 16, the same as the keyword runs of 14 December, so the exam does not show a gain. In that run case 19 went from partial to correct, because the agent received the text of the new prohibition in Article 5. With meaning the first search also brings the Annex III entry on the administration of justice (case 6) and Article 50 itself for case 4. It still misses these passages:
+
+- The two passages on transcription in the guidelines on Article 50 (case 7). In the merged ranking the first moves from place 516 to place 55, which is closer and still far from the first ten.
+- The Commission's answer that no AI officer is required (case 2), which moves from place 127 to place 14, just outside.
+- The Service Desk answer on the use cases of Annex III (case 6) and the passage on classic autoresponders (case 11).
+
+Retrieval is still the most useful contribution this project can get. [CONTRIBUTING.md](CONTRIBUTING.md) says where to start.
 
 The report is not part of the exam. It was drafted once with the real model, on the example notes in `docs/examples`, on 14 December 2026. The first draft said that several articles were missing from the library when they were there; each step of a report now always receives the articles it reasons from, and the second draft no longer did that. One draft read by the author is not a measurement: have a lawyer read any report before it leaves your hands.
 
@@ -149,13 +196,18 @@ The agent reads its settings from the environment. [`etc/environment.example`](e
 | `EU_AI_ACT_AGENT_GRADER_MODEL` | same as above | The model that grades the exam. |
 | `EU_AI_ACT_AGENT_EFFORT` | `high` | Reasoning effort: `low`, `medium`, `high`, `xhigh`, `max`, or empty for the model's default. |
 | `EU_AI_ACT_AGENT_FALLBACKS` | `default` | If the model declines a request, retry on its fallback model. Set `off` behind a gateway or cloud platform that rejects the parameter. |
-| `EU_AI_ACT_AGENT_VAR` | `./var` | Where downloads, the index, exam results and report drafts live. |
+| `EU_AI_ACT_AGENT_VAR` | `./var` | Where downloads, the index, the vectors, exam results and report drafts live. |
+| `EU_AI_ACT_AGENT_EMBEDDINGS` | `auto` | Search by meaning. `auto` uses it when Ollama answers and the vectors exist, `on` stops a command that cannot use it, `off` never asks Ollama. |
+| `EU_AI_ACT_AGENT_EMBED_MODEL` | `bge-m3` | The embedding model in Ollama. Changing it makes the next refresh embed the whole library again. |
+| `EU_AI_ACT_AGENT_OLLAMA_URL` | `http://127.0.0.1:11434` | Where Ollama listens. |
 
 You pay for your own model use. One `ask` makes between one and three model calls. A report makes one or two larger calls. A full exam makes up to 60 calls to the agent and 20 to the grader.
 
 ## Your data
 
 Your question, your company notes and the chunks of the library go to the model provider you configured. Nothing else leaves your machine, and the project has no telemetry.
+
+Search by meaning sends the text of the library, your questions and the first 480 characters of your company notes to Ollama. With the default address that is a program on your own machine, and nothing new leaves it. If you set `EU_AI_ACT_AGENT_OLLAMA_URL` to another machine, that text travels there. The check for personal data runs before any of it is sent.
 
 The agent refuses to start if a question or a notes file contains an email address, a phone number, a Spanish DNI or NIE, or an IBAN. It needs facts about the company and its tools, never about people. The check errs on the side of refusing: a nine-digit figure that starts with 6 to 9 can trip it, and rewording the sentence fixes that.
 
@@ -168,7 +220,8 @@ If your organisation has decided in writing to accept a risk, record it in `etc/
 ## Limits
 
 - The library is a snapshot. Guidance changes, so refresh often and read the warnings the refresh prints.
-- Keyword search misses a question phrased very differently from the text. The agent can ask for up to three extra searches per question, which helps, and the exam measures how often it still misses.
+- Keyword search misses a question phrased very differently from the text. Search by meaning recovers some of those passages and not all of them. The agent can also ask for up to three extra searches per question, and the exam measures how often it still misses.
+- With the default setting the same question can bring different chunks on a machine with Ollama and on one without. The line each command prints says which search it used.
 - Only English and Spanish are indexed.
 - The national layer is Spain only, through the AESIA guides. Spain had no national AI law in force when the list was checked.
 - The agent flags overlaps with the GDPR and other laws. It does not analyse them.
