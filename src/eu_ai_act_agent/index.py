@@ -128,6 +128,17 @@ class Library:
             rows = conn.execute("SELECT id, section, text, meta FROM chunks WHERE path = ? ORDER BY id", (path,)).fetchall()
         return [{"id": chunk_id, "section": section, "text": text, "meta": json.loads(meta)} for chunk_id, section, text, meta in rows]
 
+    def pinned(self, pins: list[dict[str, str]]) -> list[dict[str, Any]]:
+        """The chunks named by `pins`: each pin gives the start of a source path and the start of a section title."""
+        found: list[dict[str, Any]] = []
+        with closing(self._connect()) as conn:
+            for pin in pins:
+                rows = conn.execute(
+                    "SELECT path, section, text, meta FROM chunks WHERE substr(path, 1, ?) = ? AND substr(section, 1, ?) = ? ORDER BY id",
+                    (len(pin["path"]), pin["path"], len(pin["section"]), pin["section"])).fetchall()
+                found += [{"path": p, "section": s, "text": t, "meta": json.loads(m)} for p, s, t, m in rows]
+        return found
+
     def search(self, question: str, limit: int, per_source: int = 4, weights: dict[str, float] | None = None,
                by_meaning: Callable[[str], list[int]] | None = None) -> list[dict[str, Any]]:
         """The best `limit` chunks for a question, at most `per_source` from the same source.

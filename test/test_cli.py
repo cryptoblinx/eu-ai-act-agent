@@ -41,6 +41,24 @@ def test_the_search_uses_the_weights_and_the_cap_of_the_playbook(home, monkeypat
     assert seen == [(10, 4, {"law/": 1.5, "draft/": 0.6, "official-guidance/aesia/": 0.7, "official-guidance/practices-art-4/": 0.5})]
 
 
+def test_every_search_also_brings_the_passages_the_playbook_pins_each_once(home, monkeypatch):
+    dates = {"path": "law/regulation/es/reglamento", "section": "Artículo 113. Entrada en vigor y aplicación", "text": "Será aplicable a partir del…",
+             "meta": {"name": "Reglamento", "level": "law", "lang": "es"}}
+    hit = {"path": "law/regulation/es/reglamento", "section": "Artículo 50", "text": "…", "meta": {}}
+    monkeypatch.setattr(Library, "pinned", lambda self, pins: [dates])
+    monkeypatch.setattr(Library, "search", lambda self, question, limit, per_source=4, weights=None: [hit, dates] if "fechas" in question else [hit])
+    search = cli._search(paths.DEFAULT_LAW, cli.Context.load())
+
+    assert [c["section"] for c in search("chatbot", 10)] == ["Artículo 50", "Artículo 113. Entrada en vigor y aplicación"]
+    assert [c["section"] for c in search("fechas", 10)] == ["Artículo 50", "Artículo 113. Entrada en vigor y aplicación"]
+
+
+def test_the_shipped_playbook_pins_the_application_dates_in_both_languages():
+    pins = cli.Context.load().playbook["always"]
+
+    assert {(p["path"], p["section"]) for p in pins} == {("law/regulation/en/", "Article 113."), ("law/regulation/es/", "Artículo 113.")}
+
+
 def test_ask_with_an_empty_library_says_what_to_run(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("EU_AI_ACT_AGENT_VAR", str(tmp_path))
     use_llm(monkeypatch, FakeLlm(GOOD))

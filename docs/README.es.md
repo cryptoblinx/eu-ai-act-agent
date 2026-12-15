@@ -22,6 +22,8 @@ Funciona desde la línea de comandos y está pensado para quien se maneja bien a
 
 ## Qué es y qué no es
 
+Hoy cubre la ley europea de IA tal como se aplica en España: el Reglamento y las guías de la Comisión, que son las mismas en todos los Estados miembros, más las guías de AESIA, la agencia española de supervisión. No sabe nada de las normas nacionales ni de las autoridades de otros países.
+
 Es una ayuda para investigar. Lee textos oficiales y te dice qué obligación parece aplicarse y en qué estado está. Las conclusiones las valida un abogado.
 
 Nunca dice que una empresa «cumple». La palabra está en una lista de expresiones vetadas, junto con «compliant», «es legal» y sus variantes. Una respuesta que use alguna vuelve al modelo con el motivo y, si el modelo insiste, se rechaza.
@@ -51,7 +53,7 @@ Inicia sesión en la API de Claude con `ant auth login`, o define `ANTHROPIC_API
 ```bash
 bin/eu-ai-act-agent library refresh
 bin/eu-ai-act-agent ask "¿Quién tiene que avisar de que se habla con un chatbot, el proveedor o el responsable del despliegue?"
-bin/eu-ai-act-agent report "Clínica Dental Ejemplo" notas.md --date 2026-12-10 --lang es
+bin/eu-ai-act-agent report "Clínica Dental Ejemplo" docs/examples/notas-clinica.md --date 2026-12-10 --lang es
 bin/eu-ai-act-agent exam
 ```
 
@@ -145,38 +147,40 @@ Un evaluador aparte compara cada respuesta con la esperada. La nota de corte es 
 
 ### Cómo va
 
-La última pasada completa sacó **16 de 20**, con la búsqueda por significado activada. La anterior, solo con palabras, sacó 17. La nota de corte es 18, así que el agente todavía no aprueba su propio examen.
+Desde los primeros arreglos, cuatro pasadas completas han sacado **17, 16, 16 y 16 de 20**. La nota de corte es 18, así que el agente todavía no aprueba su propio examen.
 
 | Pasada | Fecha | Resultado | Notas |
 |---|---|---|---|
-| Primera pasada completa | 7 de diciembre de 2026 | 11 de 20 | Siete de los nueve fallos eran de esta herramienta: respuestas cortadas por un tope de salida bajo y una comprobación de citas que leía mal listas como «puntos 3 y 4». |
-| Pasada completa tras los arreglos | 7 de diciembre de 2026 | 17 de 20 | Commit `701b923`. Solo palabras. Ninguna respuesta cortada ni rechazada. |
-| Pasada completa con búsqueda por significado | 11 de diciembre de 2026 | 16 de 20 | Palabras y significado (`bge-m3`). Los casos 2, 6, 7 y 13 salieron incompletos. |
+| Primera pasada completa | 7 de diciembre de 2026 | 11 de 20 | Siete de los nueve fallos eran de esta herramienta: respuestas cortadas por un tope de salida bajo y una comprobación de citas que leía mal listas como «puntos 3 y 4». Los dos se corrigieron. |
+| Tras esos arreglos | 7 de diciembre de 2026 | 17 de 20 | Ninguna respuesta cortada ni rechazada. |
+| Con búsqueda por significado | 11 de diciembre de 2026 | 16 de 20 | Palabras y significado (`bge-m3`), antes de que las fechas de aplicación fueran siempre incluidas. Los casos 2, 6, 7 y 13 salieron incompletos. |
+| Con las fechas de aplicación siempre incluidas | 14 de diciembre de 2026 | 16 de 20, dos veces | Solo palabras. Los casos que dependen de una fecha ya citan el artículo 113. Fallaron otros casos. |
 
-Las tres pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las 50 fuentes descargadas ese día. El borrador de adenda se añadió a la biblioteca después de estas pasadas, así que ninguna lo tenía. El resultado se mueve uno o dos casos entre pasadas: dos casos que salieron incompletos en una repetición parcial anterior salieron correctos en la última.
+Todas las pasadas usaron `claude-opus-5-5` con esfuerzo `high`, contra las mismas 50 fuentes. Ninguna tenía el borrador de adenda, que se añadió el 15 de diciembre. El resultado se mueve un caso entre pasadas, así que hay que leerlo como un intervalo de 16 a 17.
 
-Los tres casos fallados en la última pasada salieron incompletos, y la causa es la misma en los tres. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae:
+Los casos que siguen fallando salen incompletos, y la causa es la misma en todos. El pasaje que los contesta está en la biblioteca y la búsqueda por palabras no lo trae:
 
-- El caso 6 necesitaba el artículo 113 para una fecha y solo recibió el anexo III.
-- El caso 7 pregunta por una herramienta que «transcribe» consultas; las directrices del artículo 50 hablan de «herramientas de transcripción».
-- El caso 19 necesitaba el texto de la nueva prohibición del artículo 5 y solo recibió los considerandos que hablan de ella. Además contestó «todavía no es aplicable» para una fecha ya pasada, porque al agente no se le decía qué día era. Eso está corregido desde esa pasada.
+- Los casos 4, 6 y 7 fallaron en las dos pasadas del 14 de diciembre, y los casos 6 y 7 también en la del 11 de diciembre. El caso 7 pregunta por una herramienta que «transcribe» consultas; las directrices del artículo 50 hablan de «herramientas de transcripción».
+- Los casos 2, 11 y 13 fallaron en una o dos pasadas cada uno.
 
-La búsqueda por significado se añadió después de esa pasada. `library check`, que solo mira la primera búsqueda de cada caso y es más estricto que el examen, da estas cifras sobre la misma biblioteca, medidas el 10 de diciembre de 2026:
+No se ha fijado ningún artículo para ganar un caso del examen. El artículo 113 va siempre porque toda obligación necesita su fecha, sea cual sea la pregunta.
+
+La búsqueda por significado y las fechas siempre incluidas todavía no han pasado juntas por el examen. `library check`, que solo mira la primera búsqueda de cada caso y es más estricto que el examen, da estas cifras con el código tal como está ahora, medidas el 15 de diciembre de 2026:
 
 | Búsqueda | Casos con todos los pasajes entre los diez primeros | Pasajes encontrados |
 |---|---|---|
-| Solo palabras | 11 de 18 | 18 de 29 |
-| Palabras y significado (`bge-m3`) | 12 de 18 | 21 de 29 |
+| Solo palabras | 12 de 18 | 21 de 29 |
+| Palabras y significado (`bge-m3`) | 14 de 18 | 24 de 29 |
 
-El examen todavía no muestra una mejora. La pasada con búsqueda por significado sacó 16, uno menos que la anterior, y una pasada de cada lado no permite distinguir una diferencia de un caso de lo que el resultado se mueve entre pasadas. El caso 19 pasó de incompleto a correcto, porque el agente ya recibe el texto de la nueva prohibición. Los casos 2 y 13 pasaron de correctos a incompletos. En los dos, la primera búsqueda con significado trae los mismos pasajes que la de palabras o mejores (en el caso 13, el artículo sobre los representantes autorizados sale segundo), así que esos dos fallos no vienen de la búsqueda.
+La única pasada del examen con búsqueda por significado sacó 16, lo mismo que las pasadas con palabras del 14 de diciembre, así que el examen no muestra una mejora. En esa pasada el caso 19 pasó de incompleto a correcto, porque el agente recibió el texto de la nueva prohibición del artículo 5. Con el significado la primera búsqueda trae también la entrada del anexo III sobre la administración de justicia (caso 6) y el propio artículo 50 en el caso 4. Siguen sin salir estos pasajes:
 
-Con el significado la búsqueda ya trae el texto de la nueva prohibición del artículo 5 (caso 19) y la entrada del anexo III sobre la administración de justicia (caso 6). Siguen sin salir tres tipos de pasaje:
-
-- El artículo 113, en los casos 6 y 19. Esas preguntas no hablan de fechas, así que ninguna de las dos búsquedas tiene motivo para traer el artículo que las fija.
 - Los dos pasajes sobre transcripción de las directrices del artículo 50 (caso 7). En la lista unida el primero sube del puesto 516 al 55, más cerca pero todavía lejos de los diez primeros.
 - La respuesta de la Comisión de que no hace falta un «AI officer» (caso 2), que sube del puesto 127 al 14, justo fuera.
+- La respuesta del Service Desk sobre los casos de uso del anexo III (caso 6) y el pasaje sobre los autorrespondedores clásicos (caso 11).
 
 La búsqueda sigue siendo la contribución más útil que puede recibir este proyecto. [CONTRIBUTING.md](../CONTRIBUTING.md) dice por dónde empezar.
+
+El informe no forma parte del examen. Se redactó una vez con el modelo real, sobre las notas de ejemplo de `docs/examples`, el 14 de diciembre de 2026. El primer borrador decía que faltaban en la biblioteca varios artículos que sí estaban; ahora cada paso de un informe recibe siempre los artículos sobre los que razona, y el segundo borrador ya no lo hizo. Un borrador leído por el autor no es una medición: que un abogado lea cualquier informe antes de que salga de tus manos.
 
 Pasa el examen tú antes de apoyarte en el agente, y vuelve a pasarlo cada vez que cambies las fuentes, el playbook o el modelo.
 
@@ -248,7 +252,7 @@ Lee [CONTRIBUTING.md](../CONTRIBUTING.md) antes de proponer una fuente o un caso
 
 ## Autor
 
-👤 **cryptoblinx**
+👤 **Jose Zancudo**
 
 * GitHub: [@cryptoblinx](https://github.com/cryptoblinx)
 
@@ -262,7 +266,7 @@ Dale una ⭐️ si te ha servido.
 
 ## 📝 Licencia
 
-Copyright © 2026 [cryptoblinx](https://github.com/cryptoblinx).<br />
+Copyright © 2026 [Jose Zancudo](https://github.com/cryptoblinx).<br />
 Este proyecto se publica con licencia [AGPL-3.0](../LICENSE). Puedes usarlo, cambiarlo y compartirlo; si ofreces una versión modificada como servicio para otros, tienes que publicar tus cambios con la misma licencia.
 
 Los textos oficiales pertenecen a los organismos que los publican y no forman parte de este repositorio. Sus condiciones de reutilización están en [`docs/sources.md`](sources.md).

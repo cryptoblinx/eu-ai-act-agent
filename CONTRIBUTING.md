@@ -4,9 +4,9 @@ Thanks for looking. This project answers questions about a law, so a wrong sourc
 
 ## Where help is most useful
 
-Retrieval. The search is keyword search with stemming, plus an optional search by meaning through a local embedding model in Ollama. It still misses passages. The last full exam run scored 17 of 20, and the three cases it missed were graded partial because the passage that answers them is in the library and was not retrieved. `library check` finds every needed passage for 12 of 18 exam cases with both searches on, and for 11 with keywords alone. Ideas that fit the project:
+Retrieval. The search is keyword search with stemming, plus an optional search by meaning through a local embedding model in Ollama. It still misses a passage when the question and the text use different words for the same thing. The exam shows it: full runs score 16 to 17 of 20, and the cases they miss are graded partial because the passage that answers them is in the library and was not retrieved. `library check` finds every needed passage for 14 of 18 exam cases with both searches on, and for 12 with keywords alone. Ideas that fit the project:
 
-- Questions that need a date. Article 113 sets when each obligation starts to apply, and a question that does not mention dates never retrieves it.
+- A full exam run with search by meaning and the application dates together. Nobody has run one yet.
 - Better ranking or query expansion that does not depend on the wording of the exam questions.
 - Another way to merge the two rankings, measured on more than the exam.
 - Support for another local embedding server. Search by meaning has to stay optional: the agent runs with no extra service and no extra Python package.

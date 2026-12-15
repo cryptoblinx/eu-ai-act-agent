@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
 from typing import Any
 
@@ -24,6 +25,8 @@ from eu_ai_act_agent.reviewer import (MAX_COMPANY_DATA, MAX_SEARCH, TOKENS_REPOR
 
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
+Pinned = Callable[[list[dict[str, str]]], list[dict[str, Any]]]   # pins → the chunks they name
+
 REPORT_FORMAT = """
 
 You prepare the draft of a company's review report from the data it gave (a summary and call notes) and from the
@@ -31,6 +34,8 @@ chunks, which come grouped by the steps. Go through the steps for each AI system
 - "summary": one page for the company: which AI it uses, what is missing and what is most urgent.
 - "systems": one per tool or system, with the role of the company ({roles}) and its obligations, each with article,
   state, the date from which it applies (YYYY-MM-DD, the one in the chunks; empty if not recorded) and sources.
+  Keep each obligation to two or three sentences. List what applies, what is unsure, and a "does_not_apply" only when
+  the company would otherwise expect the duty to be its own; do not repeat the same scope finding for every system.
 - "plan": the steps to fix what is missing or unsure, with priority ({priorities}), who can do it ("company",
   "consultant" or "lawyer") and its article.
 - "facts": each piece of the company's data you rely on, as the company gave it.
@@ -44,11 +49,16 @@ def system_prompt(ctx: Context, lang: str) -> str:
         language=labels.LANGUAGE_NAME[lang], roles=quoted(ctx.playbook["roles"]), priorities=quoted(ctx.playbook["priorities"]))
 
 
-def retrieve(ctx: Context, search: Search, company_data: str) -> dict[int, list[dict[str, Any]]]:
-    """The chunks of each step (its search in the playbook) and, as step 0, the ones found with the company's data."""
+def retrieve(ctx: Context, search: Search, company_data: str, pinned: Pinned | None = None,
+             lang: str = labels.DEFAULT) -> dict[int, list[dict[str, Any]]]:
+    """The chunks of each step and, as step 0, the ones found with the company's data. A step gets the articles the
+    playbook names for it, in the language of the report, and then what its search finds."""
     by_step = {0: search(" ".join(company_data.split())[:MAX_SEARCH], ctx.playbook["chunks"]["question"])}
+    regulation = f"{ctx.playbook.get('regulation_path', 'law/regulation/')}{lang}/"
     for step in ctx.playbook["steps"]:
-        by_step[int(step["step"])] = search(step["search"][:MAX_SEARCH], ctx.playbook["chunks"]["step"])
+        titles = (step.get("articles") or {}).get(lang) or []
+        articles = pinned([{"path": regulation, "section": title} for title in titles]) if pinned and titles else []
+        by_step[int(step["step"])] = merge(articles, search(step["search"][:MAX_SEARCH], ctx.playbook["chunks"]["step"]))
     return by_step
 
 
@@ -146,14 +156,14 @@ def counts(v: dict[str, Any]) -> dict[str, Any]:
 
 
 def draft(ctx: Context, llm: Llm, search: Search, company_data: str, name: str, data_date: str, org: str | None = None,
-          lang: str = labels.DEFAULT) -> tuple[str, dict[str, Any]]:
+          lang: str = labels.DEFAULT, pinned: Pinned | None = None) -> tuple[str, dict[str, Any]]:
     """(the report in markdown, its counts). Company data with personal data in it never reaches the search or the model."""
     no_personal_data(company_data)
     if len(company_data) > MAX_COMPANY_DATA:
         raise ValueError(f"the data is {len(company_data)} characters long and the limit is {MAX_COMPANY_DATA}: summarise it")
     lang = labels.known(lang)
     risks = ctx.risks(org)
-    by_step = retrieve(ctx, search, company_data)
+    by_step = retrieve(ctx, search, company_data, pinned, lang)
     chunks = merge(*by_step.values())
     names = {int(s["step"]): s["name"]["en"] for s in ctx.playbook["steps"]}
     position = {(key_of(c), c["text"]): i for i, c in enumerate(chunks)}

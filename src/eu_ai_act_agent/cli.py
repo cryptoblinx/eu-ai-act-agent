@@ -37,11 +37,21 @@ def _searches(law: str, ctx: Context) -> tuple[Search, Search | None, str]:
         raise ValueError("the library is empty: run `eu-ai-act-agent library refresh` first")
     per_source = int(ctx.playbook["chunks"]["per_source"])
     weights = (ctx.playbook.get("search") or {}).get("weights")
+    always = library.pinned(ctx.playbook.get("always") or [])
     by_meaning, line = vectors.choose(vectors.Settings.from_env(), library, vectors.Vectors(paths.vectors_path(law)))
-    keywords = lambda question, limit: library.search(question, limit, per_source, weights)   # noqa: E731
+
+    def with_always(find: Search) -> Search:
+        """The chunks the playbook pins (the application dates) follow whatever the search found, each one once."""
+        def search(question: str, limit: int) -> list[dict]:
+            found = find(question, limit)
+            seen = {(c["path"], c["section"]) for c in found}
+            return found + [c for c in always if (c["path"], c["section"]) not in seen]
+        return search
+
+    keywords = with_always(lambda question, limit: library.search(question, limit, per_source, weights))
     if by_meaning is None:
         return keywords, None, line
-    return keywords, lambda question, limit: library.search(question, limit, per_source, weights, by_meaning=by_meaning), line
+    return keywords, with_always(lambda question, limit: library.search(question, limit, per_source, weights, by_meaning=by_meaning)), line
 
 
 def _search(law: str, ctx: Context) -> Search:
@@ -143,7 +153,9 @@ def cmd_report(args) -> int:
 
     def run() -> int:
         ctx = Context.load(args.law)
-        text, _ = report_mod.draft(ctx, Claude.from_env(), _search(args.law, ctx), data, name, args.date, args.org, args.lang)
+        search = _search(args.law, ctx)
+        text, _ = report_mod.draft(ctx, Claude.from_env(), search, data, name, args.date, args.org, args.lang,
+                                   Library(paths.index_path(args.law)).pinned)
         target = args.out or paths.var_dir() / args.law / "reports" / f"{slug(name)[:60] or 'company'}-{args.date}.md"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")

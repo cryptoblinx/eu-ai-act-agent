@@ -91,6 +91,20 @@ def test_a_weight_moves_a_source_up_or_down_and_the_longest_prefix_wins(tmp_path
     assert weighted[0]["path"].startswith("law/") and len(weighted) == 2      # the guide is still found, lower down
 
 
+def test_pinned_chunks_are_found_by_the_start_of_path_and_section(tmp_path):
+    lib = library(tmp_path)
+
+    found = lib.pinned([{"path": "law/regulation/es/", "section": "Artículo 5."}, {"path": "law/regulation/en/", "section": "Article 4."},
+                        {"path": "law/regulation/en/", "section": "Article 5"}, {"path": "guidance/", "section": "Article 4."}])
+
+    assert [c["section"] for c in found] == ["Artículo 5. Prácticas de IA prohibidas", "Article 4. AI literacy", "Article 50. Transparency obligations"]
+    assert found[0]["meta"]["name"] == "Reglamento"
+
+
+def test_a_pin_with_like_wildcards_matches_only_itself(tmp_path):
+    assert library(tmp_path).pinned([{"path": "law/%", "section": "Art_cle"}]) == []
+
+
 def test_a_limit_of_zero_returns_nothing(tmp_path):
     assert library(tmp_path).search("transparency", 0) == []
 
